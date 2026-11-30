@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Fragment, ReactNode } from "react";
 import { slugify } from "../lib/content/parse";
-import { linkClass, noteHref } from "./links";
+import { linkClass } from "./links";
+import NoteLink from "./note-link";
 
 // A deliberately small markdown subset for note bodies:
 // paragraphs (blank line), [[wikilinks]], [[id|label]], [label](url), **bold**, *italic*.
@@ -19,7 +20,7 @@ function inline(text: string, knownIds: Set<string>): ReactNode[] {
             const id = slugify(m[1]);
             const label = m[2] ?? m[1];
             out.push(knownIds.has(id)
-                ? <Link key={key} href={noteHref(id)} className={linkClass}>{label}</Link>
+                ? <NoteLink key={key} id={id} className={linkClass}>{label}</NoteLink>
                 // Unresolved link, like Obsidian: a note that doesn't exist yet.
                 : <span key={key} className="text-muted-foreground" title="No note yet">{label}</span>);
         } else if (m[3] !== undefined) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useState } from "react";
 import Panel from "../components/panel";
 import { linkClass } from "../components/links";
+import NoteLink from "../components/note-link";
 import type { NodeKind } from "../lib/content/parse";
 
 export interface ProjectItem {
@@ -13,7 +14,8 @@ export interface ProjectItem {
     summary: string;
     dateLabel: string;
     image?: string;
-    tools: { name: string; href?: string }[];
+    /** noteId set when a note exists for the tool. */
+    tools: { name: string; noteId?: string }[];
     team: { name: string; url?: string }[];
     links: { label: string; url: string }[];
     related: { id: string; title: string }[];
@@ -104,7 +106,7 @@ function Details({ item }: { item: ProjectItem }) {
             <div className="space-y-1">
                 {item.tools.length > 0 && (
                     <Row label="Tools">
-                        <List items={item.tools} render={(t) => t.href ? <Link href={t.href} className={linkClass}>{t.name}</Link> : t.name} />
+                        <List items={item.tools} render={(t) => t.noteId ? <NoteLink id={t.noteId} className={linkClass}>{t.name}</NoteLink> : t.name} />
                     </Row>
                 )}
                 {item.team.length > 0 && (
@@ -114,7 +116,7 @@ function Details({ item }: { item: ProjectItem }) {
                 )}
                 {item.related.length > 0 && (
                     <Row label="Related">
-                        <List items={item.related} render={(r) => <Link href={`/projects#${r.id}`} className={linkClass}>{r.title}</Link>} />
+                        <List items={item.related} render={(r) => <NoteLink id={r.id} className={linkClass}>{r.title}</NoteLink>} />
                     </Row>
                 )}
                 {item.links.length > 0 && (

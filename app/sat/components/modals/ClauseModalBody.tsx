@@ -3,7 +3,7 @@ import { setLength } from "@/app/actions/clauseHelper";
 import { TermSetData } from "@/app/types/graph";
 
 import Button from "@/app/components/button";
-import Collapsible from "react-collapsible";
+import Collapsible from "@/app/sat/components/Collapsible";
 
 import { useState } from "react";
 

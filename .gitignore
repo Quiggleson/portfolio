@@ -37,3 +37,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated from content/*.md
+app/lib/content/notes.generated.ts
+
+# local Cloudflare dev state
+.wrangler/

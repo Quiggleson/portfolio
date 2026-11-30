@@ -6,7 +6,7 @@ import { ClauseData, ExpansionData, ImplicationData, InstanceGetter, InstanceGet
 import { getClause } from './clauseHelper'
 
 export async function getInstance() {
-  const sessionId = cookies().get('session-id')?.value
+  const sessionId = (await cookies()).get('session-id')?.value
   if (!sessionId) throw new Error('Session ID missing')
 
   const instance = getOrCreateInstance(sessionId)
@@ -14,7 +14,7 @@ export async function getInstance() {
 }
 
 export async function resetInstance() {
-  const sessionId = cookies().get('session-id')?.value
+  const sessionId = (await cookies()).get('session-id')?.value
   if (!sessionId) throw new Error('Session ID missing')
 
   deleteInstance(sessionId)

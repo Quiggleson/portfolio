@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { noteHref } from "../components/links";
 import RichText from "../components/rich-text";
 import { formatRange, getContentGraph, slugify } from "../lib/content";
 import ProjectsView, { ProjectItem } from "./projects-view";
@@ -29,7 +28,7 @@ export default function Projects() {
             summary: node.summary,
             dateLabel: formatRange(node.start, node.end),
             image: node.image ? `${basePath}/${node.image}` : undefined,
-            tools: node.tools.map((name) => ({ name, href: knownIds.has(slugify(name)) ? noteHref(slugify(name)) : undefined })),
+            tools: node.tools.map((name) => ({ name, noteId: knownIds.has(slugify(name)) ? slugify(name) : undefined })),
             team: node.team,
             links: node.links,
             related: related.map((n) => ({ id: n.id, title: n.title })),

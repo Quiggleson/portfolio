@@ -4,7 +4,7 @@ import { useGraphStore, Mode, WorkflowStep } from "@/app/store/useGraphStore"
 import { ClauseData } from "@/app/types/graph"
 import { addExpansion, addImplication } from "@/app/actions/instanceHelper"
 import Button from "@/app/components/button"
-import Collapsible from "react-collapsible"
+import Collapsible from "@/app/sat/components/Collapsible";
 
 export default function ClauseCanvas({ clause }: { clause: ClauseData }) {
 

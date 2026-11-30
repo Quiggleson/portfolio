@@ -10,7 +10,7 @@ import ImplicationSidebar from "./ImplicationSidebar"
 import Button from "@/app/components/button"
 
 import { useEffect, useState } from "react"
-import Collapsible from "react-collapsible"
+import Collapsible from "@/app/sat/components/Collapsible";
 
 export function GraphSidebar() {
 

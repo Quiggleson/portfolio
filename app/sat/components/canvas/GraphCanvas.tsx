@@ -105,18 +105,25 @@ export function GraphCanvas() {
                     key={clause.id}
                     className={"w-fit " + (hiddenClauses.has(clause.id) ? "invisible" : "")}
                 >
-                    <Draggable
-                        onDrag={handleDrag}
-                        defaultClassName="absolute"
-                    >
-                        <div
-                            id={clause.id}
-                        >
-                            <ClauseCanvas key={clause.name} clause={clause} />
-                        </div>
-                    </Draggable>
+                    <DraggableClause clause={clause} onDrag={handleDrag} />
                 </div>
             ))}
         </div>
+    )
+}
+
+// react-draggable needs a nodeRef under React 19 (findDOMNode no longer exists).
+function DraggableClause({ clause, onDrag }: { clause: ClauseData, onDrag: () => void }) {
+    const nodeRef = useRef<HTMLDivElement>(null)
+    return (
+        <Draggable
+            nodeRef={nodeRef as React.RefObject<HTMLDivElement>}
+            onDrag={onDrag}
+            defaultClassName="absolute"
+        >
+            <div ref={nodeRef} id={clause.id}>
+                <ClauseCanvas key={clause.name} clause={clause} />
+            </div>
+        </Draggable>
     )
 }

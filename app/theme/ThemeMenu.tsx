@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { THEME_STORAGE_KEY, ThemeId, ThemePreference, isThemeId, themes } from './themes';
 
 function systemTheme(): ThemeId {
@@ -20,17 +20,27 @@ function apply(pref: ThemePreference) {
     document.documentElement.setAttribute('data-theme', pref === 'system' ? systemTheme() : pref);
 }
 
+// The saved preference lives in localStorage; React reads it as an external store
+// (server render and first paint use 'system'; the head script has already applied the real theme).
+const listeners = new Set<() => void>();
+function subscribe(onChange: () => void) {
+    listeners.add(onChange);
+    window.addEventListener('storage', onChange); // other tabs
+    return () => {
+        listeners.delete(onChange);
+        window.removeEventListener('storage', onChange);
+    };
+}
+
 const options: { id: ThemePreference; label: string }[] = [
     { id: 'system', label: 'System' },
     ...themes.map((t) => ({ id: t.id as ThemePreference, label: t.label })),
 ];
 
 export default function ThemeMenu() {
-    const [pref, setPref] = useState<ThemePreference>('system');
+    const pref = useSyncExternalStore(subscribe, readPreference, () => 'system' as ThemePreference);
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => setPref(readPreference()), []);
 
     // Follow OS changes while on 'system'.
     useEffect(() => {
@@ -57,7 +67,6 @@ export default function ThemeMenu() {
     }, [open]);
 
     function choose(next: ThemePreference) {
-        setPref(next);
         setOpen(false);
         try {
             if (next === 'system') localStorage.removeItem(THEME_STORAGE_KEY);
@@ -66,6 +75,7 @@ export default function ThemeMenu() {
             // Storage unavailable: the choice still applies for this page view.
         }
         apply(next);
+        listeners.forEach((l) => l());
     }
 
     return (

@@ -1,5 +1,16 @@
 # CLAUDE.md
 
+## Design direction
+
+- **Don't gamify the site.** No XP, points, levels, progress bars, unlock conditions, locked or secret items, or "achievement unlocked" pop-ups for visitors. Robert will define what "achievements" means for this site himself; don't infer it from video game conventions.
+- **Avoid the generic template look.** No rounded cards with shadows everywhere, pill/chip tags, icon badges, gradients, ALL-CAPS letter-spaced labels or heavy black-weight headings. Stay close to the original site: full-width parallax image strips, flat bars, normal-weight text, plain "+"/"−" toggles.
+- Build sections from the shared `Panel` component (`app/components/panel.tsx`) so restyling one file updates the whole site.
+- Use the semantic theme colors (`bg-surface`, `text-muted-foreground`, `text-primary`, ...) defined in `app/globals.css`, never raw colors (the 3SAT tool's legacy `sat-*` palette is the exception).
+
+## Runtime gotcha: Cloudflare Workers have no filesystem
+
+The site deploys to Cloudflare Workers via OpenNext, where `fs` doesn't exist at request time, even for pages Next prerenders. Never read files at runtime. Notes in `content/*.md` are bundled into `app/lib/content/notes.generated.ts` by `scripts/content.mjs`, which `next.config.mjs` runs on every dev/build. To test the real runtime: `npx opennextjs-cloudflare build && npx wrangler dev`.
+
 ## Dependencies
 
 Before recommending or adding any package, check it first:
