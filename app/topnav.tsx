@@ -1,26 +1,43 @@
 'use client';
 
-const basePath = process.env.NEXT_PUBLIC_ROOT_PATH;
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import ThemeMenu from "./theme/ThemeMenu";
+
+const links = [
+    { name: 'Home', href: '/' },
+    { name: 'Projects', href: '/projects' },
+    { name: '3SAT', href: '/sat' },
+];
 
 export default function TopNav() {
-    
-    const buttons = [
-        // Warning: home will link incorrectly on github pages
-        {name: 'Home', link: '/'},
-        {name: '3SAT', link: '/sat'},
-        {name: 'Projects', link: '/projects'},
-        {name: 'Research', link: '/research'}
-    ];
+    const pathname = usePathname();
+    const isActive = (href: string) => href === '/' ? pathname === '/' : pathname.startsWith(href);
 
     return (
-        <div className="w-screen h-14 min-h-14 border-b bg-bg-light border-black top-0 sticky z-50 overflow-x-auto flex items-center flex-row-reverse">
-            <div className="flex justify-end min-w-max space-x-4 pr-5">
-                {buttons.map((button, i) => (
-                    <a key={i} className="rounded p-2 hover:bg-button-hover whitespace-nowrap" href={basePath + button.link}>
-                        {button.name}
-                    </a>
+        <header className="sticky top-0 z-50 h-14 min-h-14 w-full border-b border-border bg-surface/80 text-surface-foreground backdrop-blur">
+            <nav className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
+                <Link href="/" className="mr-auto flex items-center gap-2 font-bold tracking-tight">
+                    <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">RQ</span>
+                    <span className="hidden sm:inline">Robert Quigley</span>
+                </Link>
+                {links.map((link) => (
+                    <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={isActive(link.href) ? 'page' : undefined}
+                        className={
+                            "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors " +
+                            (isActive(link.href)
+                                ? "bg-secondary text-secondary-foreground"
+                                : "text-muted-foreground hover:bg-muted hover:text-foreground")
+                        }
+                    >
+                        {link.name}
+                    </Link>
                 ))}
-            </div>
-        </div>
+                <ThemeMenu />
+            </nav>
+        </header>
     );
 }

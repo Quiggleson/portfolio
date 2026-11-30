@@ -47,7 +47,7 @@ export default function ClauseSidebar(
 
     return (
         <div
-            className={(hover ? 'bg-btn-hover' : 'bg-inherit') + ' ' + 'flex justify-between rounded items-center p-1 pl-2 my-2 h-fit w-full'}
+            className={(hover ? 'bg-sat-btn-hover' : 'bg-inherit') + ' ' + 'flex justify-between rounded items-center p-1 pl-2 my-2 h-fit w-full'}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
         >

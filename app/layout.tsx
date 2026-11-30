@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 import TopNav from "./topnav";
+import { themeInitScript } from "./theme/themes";
 
-const inter = Inter({ subsets: ["latin"] });
-const nunito = Nunito({ subsets: ["latin"]})
+const nunito = Nunito({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Robert Quigley's Portfolio",
-  description: "A collection of cool things",
+  title: "Robert Quigley",
+  description: "Projects, work, and side quests of Robert Quigley.",
 };
 
 export default function RootLayout({
@@ -17,13 +17,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={nunito.className + ' ' + 'flex flex-col h-screen max-h-screen overflow-hidden'}>
+    // data-theme is set before paint by themeInitScript, so React's value may differ on the client.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={nunito.className + ' flex flex-col h-screen max-h-screen overflow-hidden'}>
         <TopNav />
-        <div className="animate-fadeInBottom size-full overflow-y-scroll overflow-x-hidden">
+        <div id="scroll-root" className="animate-fadeInBottom size-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
           {children}
         </div>
-        </body>
+      </body>
     </html>
   );
 }

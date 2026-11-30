@@ -2,36 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-    /* background: #7d26cd; */
-    background: #bfbfbf;
-    color: #000;
-}
+/*
+ * Theme tokens.
+ *
+ * Every color the site uses is a semantic token stored as space-separated RGB channels,
+ * so Tailwind can apply opacity (e.g. bg-primary/10). Tailwind maps them in tailwind.config.ts.
+ *
+ * Naming: each surface color has a matching "-foreground" for text drawn on top of it.
+ *   background / foreground      page
+ *   surface / surface-foreground cards, nav, menus
+ *   muted / muted-foreground     subtle fills, secondary text
+ *   primary / -foreground        brand + main actions (purple, a nod to purple.com)
+ *   secondary / -foreground      soft brand fills (chips, tags)
+ *   accent / -foreground         achievements and points
+ *   border, ring                 lines and focus rings
+ *
+ * To add a theme: copy a block below as [data-theme="<id>"], change the values,
+ * and register the id in app/theme/themes.ts.
+ */
+@layer base {
+    :root,
+    [data-theme="light"] {
+        color-scheme: light;
+        --background: 238 240 243;
+        --foreground: 24 24 27;
+        --surface: 255 255 255;
+        --surface-foreground: 24 24 27;
+        --muted: 228 231 236;
+        --muted-foreground: 88 95 109;
+        --primary: 125 38 205;
+        --primary-foreground: 255 255 255;
+        --secondary: 237 232 246;
+        --secondary-foreground: 76 42 122;
+        --accent: 154 101 16;
+        --accent-foreground: 255 255 255;
+        --border: 214 218 224;
+        --ring: 125 38 205;
+    }
 
-input {
-    color: #000;
+    [data-theme="dark"] {
+        color-scheme: dark;
+        --background: 14 16 20;
+        --foreground: 230 232 236;
+        --surface: 24 27 34;
+        --surface-foreground: 230 232 236;
+        --muted: 36 40 50;
+        --muted-foreground: 156 163 176;
+        --primary: 182 132 242;
+        --primary-foreground: 20 8 31;
+        --secondary: 42 33 64;
+        --secondary-foreground: 220 203 247;
+        --accent: 242 193 78;
+        --accent-foreground: 31 22 4;
+        --border: 46 50 61;
+        --ring: 182 132 242;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
 }
 
 .outline {
     outline-color: #555;
 }
 
-html {
-    /* scrollbar-gutter: stable; This property helps to prevent layout shifts */
-}
-
 ::-webkit-scrollbar {
-    height: 8px; /* Adjust the height for horizontal scrollbars */
-    background: transparent; /* Optional: transparent background */
+    width: 10px;
+    height: 8px;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: #A0AEC0; /* Color of the scrollbar thumb */
-    border-radius: 10px; /* Roundness of the thumb */
-    border: 2px solid transparent; /* Optional: creates padding around the thumb */
-    background-clip: content-box; /* Optional: ensures the thumb fits within the scrollbar track */
+    background-color: rgb(var(--muted-foreground) / 0.4);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: #718096; /* Darker color on hover */
+    background-color: rgb(var(--muted-foreground) / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

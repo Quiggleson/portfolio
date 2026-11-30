@@ -39,7 +39,7 @@ export default function ExpansionSidebar(
 
     return (
         <div
-            className={(hover ? 'bg-btn-hover' : 'bg-inherit') + ' ' + 'flex justify-between rounded p-1 pl-2 my-2 h-fit'}
+            className={(hover ? 'bg-sat-btn-hover' : 'bg-inherit') + ' ' + 'flex justify-between rounded p-1 pl-2 my-2 h-fit'}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
         >

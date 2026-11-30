@@ -35,8 +35,8 @@ export default function ClauseCanvas({ clause }: { clause: ClauseData }) {
     }
 
     return (
-        <div className="outline rounded w-fit my-4 bg-surface">
-            <div className="relative left bg-surface-dark">
+        <div className="outline rounded w-fit my-4 bg-sat-surface">
+            <div className="relative left bg-sat-surface-dark">
                 <Button onClick={onClick}>
                     <div>{clause.name} length {clause.length}</div>
                 </Button>

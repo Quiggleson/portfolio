@@ -108,7 +108,6 @@ export default function docs() {
                 </div>
 
                 <div className='mt-4'>If it turns out that we can use these methods to derive two clauses, <span className={lekton.className}>[a]</span> and <span className={lekton.className}>[-a]</span> iff the instance is unsatisfiable, for at least one literal, without exceeding clauses of a fixed length, then P = NP. And that would be pretty cool.</div>
-                <div>For a proof that these implications do not change the satisfiability of the instance and for further thoughts on this idea, read the Exploration of Ideas section of <a className="text-blue-600 underline" target="_blank" href="/research/3satpaper">This paper</a></div>
 
                 <h1 className="text-2xl mt-4" id="ThisTool">This Tool</h1>
                 <div>

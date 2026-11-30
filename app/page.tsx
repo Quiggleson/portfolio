@@ -1,88 +1,66 @@
 import Image from "next/image";
+import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
-import Preview from "./components/preview";
-import { projects } from "./models/projects";
+import Panel from "./components/panel";
+import { linkClass, noteHref } from "./components/rich-text";
+import { getContentGraph } from "./lib/content";
 
+const basePath = process.env.NEXT_PUBLIC_ROOT_PATH ?? '';
+
+// Placeholder home page: same content as before, now built from the shared Panel.
+// The scroll-driven redesign comes next.
 export default function Home() {
+  const { nodes } = getContentGraph();
+  const featured = nodes.filter((n) => n.kind === 'project' && n.status !== 'hidden' && n.status !== 'locked');
 
-  const previews = [
+  const sections = [
     {
-      picture: "projects_preview.png",
-      name: "Projects",
-      description: "Projects I've enjoyed making",
+      id: 'projects',
+      image: 'projects_preview.png',
+      title: 'Projects',
+      subtitle: "Work, school, things I've built, and side quests",
       links: [
-        {
-          name: "Home", 
-          url: "projects"
-        }
-      ]
+        { label: 'All projects', href: '/projects' },
+        ...featured.map((n) => ({ label: n.title, href: noteHref(n.id) })),
+      ],
     },
     {
-      picture: "research_preview.png",
-      name: "Research",
-      description: "Papers I've written and ideas I'm partial to pondering",
+      id: '3sat',
+      image: '3sat_preview.png',
+      title: '3SAT Analyzer',
+      subtitle: 'A tool to analyze generic instances of 3SAT',
       links: [
-        {
-          name: "Home", 
-          url: "research"
-        },
-        {
-          name: "A Polynomial Time Algorithm for 3SAT", 
-          url: "research/3satpaper",
-          style: "italic"
-        },
-        {
-          name: "A Refutation of Popular Diagonalization Applications", 
-          url: "research/refutationpaper",
-          style: "italic"
-        }
-      ]
+        { label: 'Open the analyzer', href: '/sat' },
+        { label: 'Docs', href: '/sat/docs' },
+      ],
     },
-    {
-      picture: "3sat_preview.png",
-      name: "3SAT",
-      description: "A tool to analyze generic instances of 3SAT",
-      links: [
-        {
-          name: "Home", 
-          url: "sat"
-        }
-      ]
-    }
-  ]
-
-  function update_project_previews() {
-    projects.forEach((project) => {
-      const name = project.name;
-      const url = `projects#${project.name}`;
-      previews[0].links.push({
-        name: name,
-        url: url
-      })
-    })
-  }
-
-  update_project_previews();
+  ];
 
   return (
     <div>
-      <div className="w-screen text-center bg-slate-100 h-[80vh] place-content-center overflow-y-scroll">
-          <h1 className="text-7xl font-bold">Welcome!</h1>
-          <p className="text-gray-500">This website houses a collection of things I find cool</p>
-          <p className="text-gray-500">Click on any section below to learn more!</p>
+      <section className="grid h-[70vh] place-content-center px-4 text-center">
+        <h1 className="text-6xl font-black tracking-tight sm:text-7xl">Welcome!</h1>
+        <p className="mt-3 text-lg text-muted-foreground">This website houses a collection of things I find cool.</p>
+        <p className="text-lg text-muted-foreground">Open any section below to learn more.</p>
+      </section>
+
+      <div className="mx-auto max-w-5xl space-y-6 px-4 pb-16">
+        {sections.map((s) => (
+          <Panel key={s.id} image={`${basePath}/${s.image}`} window="lg" title={s.title} subtitle={s.subtitle}>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {s.links.map((l) => (
+                <li key={l.href}><Link href={l.href} className={linkClass}>{l.label}</Link></li>
+              ))}
+            </ul>
+          </Panel>
+        ))}
       </div>
-      <div className="mx-2 w-fit">
-        <a href="https://web.archive.org/web/20170413205801/http://purple.com/" target="_blank">
-          <Image width="88" height="31" alt="purple network" src={purplePic} /></a>
-      </div>
-      {previews.map((preview, i) => 
-        <Preview 
-          props={preview}
-          key={i}
-        />
-      )}
-      <div className="bg-slate-100 h-[20vh]">
-      </div>
+
+      <footer className="flex justify-center pb-10">
+        <a href="https://web.archive.org/web/20170413205801/http://purple.com/" target="_blank" rel="noreferrer">
+          <Image width="88" height="31" alt="powered by purple" src={purplePic} />
+        </a>
+      </footer>
     </div>
   );
 }

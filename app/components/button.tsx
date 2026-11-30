@@ -12,7 +12,7 @@ export default function Button({ children, onClick }: { children: React.ReactNod
     return (
         <div onMouseEnter={onEnter} onMouseLeave={onLeave} onClick={() => onClick()}
             className={"rounded px-1 w-full select-none outline " +
-                (hover ? "bg-btn-hover" : "bg-inherit")}>
+                (hover ? "bg-sat-btn-hover" : "bg-inherit")}>
             {children}
         </div>
     )

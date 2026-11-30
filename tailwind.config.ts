@@ -1,11 +1,16 @@
 import type { Config } from "tailwindcss";
 
+// Semantic color backed by a CSS variable from app/globals.css (supports opacity modifiers).
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  // `dark:` variants are available for rare one-offs, but prefer semantic tokens.
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       backgroundImage: {
@@ -24,62 +29,51 @@ const config: Config = {
             transform: 'translateY(0)',
           },
         },
-        fadeInUnderline: {
-          '0%': {
-            width: "10%",
-            transform: 'scaleX(2)'
-          },
-          '100%': {
-            width: "100%",
-            transform: 'scaleX(1)'
-          }
+        toastIn: {
+          '0%': { opacity: '0', transform: 'translateY(120%) scale(.96)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
-        expand: {
-          '0%': {
-            height: '0-px'
-          },
-          '100%': {
-            height: 'h-full'
-          }
+        toastOut: {
+          '0%': { opacity: '1', transform: 'translateY(0)' },
+          '100%': { opacity: '0', transform: 'translateY(120%)' },
         },
-        expandW: {
-          '0%': {
-            maxWidth: "0px",
-            overflow: "hidden",
-          },
-          '100%': {
-            maxWidth: "100%",
-            transform: 'scaleX(1)'
-          }
-        }
+        badgePop: {
+          '0%': { transform: 'scale(.4) rotate(-20deg)', opacity: '0' },
+          '60%': { transform: 'scale(1.15) rotate(4deg)', opacity: '1' },
+          '100%': { transform: 'scale(1) rotate(0)' },
+        },
       },
       animation: {
         fadeInBottom: 'fadeInBottom 1s ease-out',
-        fadeInUnderline: 'fadeInUnderline .5s',
-        expand: 'transition-height expand .5s ease-in-out',
-        expandW: 'expandW 2s ease-in-out forwards'
+        toastIn: 'toastIn .5s cubic-bezier(.2,.9,.3,1.2) both',
+        toastOut: 'toastOut .4s ease-in both',
+        badgePop: 'badgePop .6s .25s ease-out both',
       },
       colors: {
-        'purple-com': '#7D26CD',
-        'purple-hover': '#ddbbff',
-        'purple-light': '#a868e3',
-        'button-hover': '#ccc',
-        'bg-light': '#d9d9d9',
-        'bg-default': '#bfbfbf',
-        'line-color': '#000',
-        'warning': '#cc0000',
+        background: token('background'),
+        foreground: token('foreground'),
+        surface: { DEFAULT: token('surface'), foreground: token('surface-foreground') },
+        muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
+        primary: { DEFAULT: token('primary'), foreground: token('primary-foreground') },
+        secondary: { DEFAULT: token('secondary'), foreground: token('secondary-foreground') },
+        accent: { DEFAULT: token('accent'), foreground: token('accent-foreground') },
+        border: token('border'),
+        ring: token('ring'),
 
-        'primary': '#bfbfbf',
-        'surface': '#cfcefd',
-        'surface-dark': '#846df8',
-        'btn-hover': '#fff',
-        'scrim': 'rgba(0, 0, 0, .5)'
-
+        // Legacy palette for the 3SAT analyzer (not themed yet; it renders in light mode).
+        sat: {
+          bg: '#bfbfbf',
+          surface: '#cfcefd',
+          'surface-dark': '#846df8',
+          'btn-hover': '#fff',
+          scrim: 'rgba(0, 0, 0, .5)',
+        },
       },
       transitionProperty: {
         'max-height': 'max-height',
         'max-width': 'max-width',
-        'filter': 'filter'
+        'filter': 'filter',
+        'grid-rows': 'grid-template-rows',
       }
     },
   },

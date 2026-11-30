@@ -80,7 +80,7 @@ export function GraphSidebar() {
     }
 
     return (
-        <div className="bg-surface h-full max-h-full pl-2 overflow-y-scroll">
+        <div className="bg-sat-surface h-full max-h-full pl-2 overflow-y-scroll">
             <div>Read the <a href="./sat/docs" className="underline text-blue-600 italic">docs!</a></div>
             <Collapsible
                 trigger="> Clauses:"

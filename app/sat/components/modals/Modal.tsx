@@ -17,14 +17,14 @@ export default function Modal(
 
     return (
         <>
-            <div className="absolute top-0 h-full w-full pointer-events-none bg-scrim">
+            <div className="absolute top-0 h-full w-full pointer-events-none bg-sat-scrim">
             </div>
             <div className="absolute top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-fit min-h-[200px] h-fit rounded-lg">
-                <div className="w-full bg-surface-dark p-2 rounded-t-lg flex justify-between">
+                <div className="w-full bg-sat-surface-dark p-2 rounded-t-lg flex justify-between">
                     <div>{header}</div>
                     <button className="pl-2" onClick={handleClose}>Close</button>
                 </div>
-                <div className="pr-5 bg-surface h-full rounded-b-lg">
+                <div className="pr-5 bg-sat-surface h-full rounded-b-lg">
                     {body}
                 </div>
             </div>
