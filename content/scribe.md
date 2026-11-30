@@ -2,6 +2,7 @@
 title: Scribe
 kind: project
 summary: AI-powered lecture transcription and summaries
+featured: true
 start: 2024-01
 end: 2024-04
 image: scribe_preview.png

@@ -39,8 +39,12 @@ describe('parseNode', () => {
         expect(node).toMatchObject({
             id: 'scribe', title: 'Scribe', kind: 'project', summary: 'Lecture notes', start: '2024-01', end: 'present',
             tools: ['Python'], team: [{ name: 'A', url: 'https://a.dev' }, { name: 'B' }],
-            links: [{ label: 'GitHub', url: 'https://github.com' }], outgoing: ['oakland-university'],
+            links: [{ label: 'GitHub', url: 'https://github.com' }], featured: false, outgoing: ['oakland-university'],
         });
+    });
+
+    it('reads the featured flag', () => {
+        expect(parseNode('x', note('title: X\nkind: project\nfeatured: true')).featured).toBe(true);
     });
 
     it('accepts a bare year (YAML number) as a date', () => {

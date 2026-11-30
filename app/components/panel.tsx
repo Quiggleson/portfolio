@@ -61,10 +61,7 @@ export default function Panel({
     const bar = (
         <div className="w-full px-3 py-2 text-left">
             {eyebrow && <div className="italic text-muted-foreground">{eyebrow}</div>}
-            <div className="flex items-baseline gap-2 text-xl">
-                <span>{title}</span>
-                {expandable && <span aria-hidden className="text-muted-foreground">{open ? '−' : '+'}</span>}
-            </div>
+            <div className="text-xl">{title}</div>
             {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
         </div>
     );

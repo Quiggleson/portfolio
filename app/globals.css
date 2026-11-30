@@ -15,6 +15,9 @@
  *   primary / -foreground        brand + main actions (purple, a nod to purple.com)
  *   secondary / -foreground      soft brand fills
  *   border, ring                 lines and focus rings
+ *   stage, stage-2               home page backdrop (top and bottom of its gradient)
+ *   stage-blob                   soft shapes drifting on the backdrop
+ *   stage-ink                    the background graph's nodes and edges (drawn translucent)
  *
  * To add a theme: copy a block below as [data-theme="<id>"], change the values,
  * and register the id in app/theme/themes.ts.
@@ -35,22 +38,30 @@
         --secondary-foreground: 76 42 122;
         --border: 0 0 0;
         --ring: 125 38 205;
+        --stage: 176 176 176;
+        --stage-2: 158 158 158;
+        --stage-blob: 204 204 204;
+        --stage-ink: 24 24 24;
     }
 
     [data-theme="dark"] {
         color-scheme: dark;
-        --background: 14 16 20;
-        --foreground: 230 232 236;
-        --surface: 30 33 40;
-        --surface-foreground: 230 232 236;
-        --muted: 44 48 58;
-        --muted-foreground: 156 163 176;
+        --background: 18 18 18;
+        --foreground: 232 232 232;
+        --surface: 32 32 32;
+        --surface-foreground: 232 232 232;
+        --muted: 46 46 46;
+        --muted-foreground: 160 160 160;
         --primary: 182 132 242;
         --primary-foreground: 20 8 31;
         --secondary: 42 33 64;
         --secondary-foreground: 220 203 247;
-        --border: 70 74 86;
+        --border: 72 72 72;
         --ring: 182 132 242;
+        --stage: 26 26 26;
+        --stage-2: 14 14 14;
+        --stage-blob: 54 54 54;
+        --stage-ink: 236 236 236;
     }
 
     body {

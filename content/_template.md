@@ -15,6 +15,7 @@ team:
 links:
   - label: GitHub
     url: https://github.com/Quiggleson
+featured: false                 # true shows it on the home page
 ---
 The story. Separate paragraphs with a blank line.
 

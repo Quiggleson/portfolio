@@ -1,0 +1,227 @@
+'use client';
+
+import { useEffect, useRef } from "react";
+import { prefersReducedMotion, subscribeScroll } from "./scroll-root";
+
+// The home page's backdrop: a fixed layer that never scrolls. Content (Scenes) comes and goes
+// in front of it while it changes slowly with scroll progress:
+//  - soft grey shapes drift, so each part of the page is lit a little differently;
+//  - a faint graph climbs upward, inspired by the old Flash game Axon: it starts as one node at the
+//    bottom, new candidate nodes appear above, and an edge grows to one of them as you scroll.
+// It only animates while scrolling; colors come from the theme's stage tokens.
+
+const BLOBS = [
+    { x: 14, y: 20, size: 75, dx: 16, dy: -28, alpha: 0.9 },
+    { x: 82, y: 28, size: 85, dx: -20, dy: 22, alpha: 0.7 },
+    { x: 38, y: 88, size: 95, dx: 12, dy: -42, alpha: 0.8 },
+    { x: 92, y: 92, size: 60, dx: -28, dy: -18, alpha: 0.55 },
+];
+
+const LEVELS = 48;      // graph levels generated
+const CLIMB = 16;       // levels climbed between the top and the bottom of the page
+const MAX_WIDTH = 960;  // the graph stays in a centered column on wide screens
+
+interface Level { nodes: { x: number; dy: number }[]; pick: number }
+
+function mulberry32(seed: number) {
+    return () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+function buildGraph(): Level[] {
+    const rand = mulberry32(0xa50e);
+    const levels: Level[] = [{ nodes: [{ x: 0.5, dy: 0 }], pick: 0 }];
+    for (let i = 1; i < LEVELS; i++) {
+        const prev = levels[i - 1];
+        const from = prev.nodes[prev.pick].x;
+        const count = 2 + Math.floor(rand() * 2);
+        const gap = 0.16 + rand() * 0.08;
+        const start = clamp(from - (gap * (count - 1)) / 2 + (rand() - 0.5) * 0.2, 0.06, 0.94 - gap * (count - 1));
+        const nodes = Array.from({ length: count }, (_, j) => ({
+            x: clamp(start + j * gap + (rand() - 0.5) * 0.04, 0.04, 0.96),
+            dy: (rand() - 0.5) * 0.4,
+        }));
+        levels.push({ nodes, pick: Math.floor(rand() * count) });
+    }
+    return levels;
+}
+
+function readInk(): string {
+    return getComputedStyle(document.documentElement).getPropertyValue('--stage-ink').trim().split(/\s+/).join(',') || '128,128,128';
+}
+
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, progress: number, levels: Level[], ink: string) {
+    ctx.clearRect(0, 0, w, h);
+    const rgba = (a: number) => `rgba(${ink},${a.toFixed(3)})`;
+
+    const spacing = Math.max(64, h * 0.15);
+    const columnW = Math.min(w, MAX_WIDTH);
+    const left = (w - columnW) / 2;
+    const climb = progress * CLIMB;
+    const head = Math.floor(climb);
+    const frac = ease(climb - head);
+
+    // Level 0 sits near the bottom; once the head reaches the middle, the world scrolls instead.
+    const base = h * 0.8;
+    const anchor = h * 0.48;
+    const camera = Math.max(0, (head + frac) * spacing - (base - anchor));
+    const at = (level: number, n: { x: number; dy: number }) => ({
+        x: left + n.x * columnW,
+        y: base - (level + n.dy) * spacing + camera,
+    });
+    const chosen = (level: number) => at(level, levels[level].nodes[levels[level].pick]);
+
+    // The path climbed so far, plus the edge currently growing.
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = rgba(0.22);
+    ctx.beginPath();
+    const first = chosen(0);
+    ctx.moveTo(first.x, first.y);
+    for (let i = 1; i <= Math.min(head, LEVELS - 1); i++) {
+        const p = chosen(i);
+        ctx.lineTo(p.x, p.y);
+    }
+    if (head + 1 < LEVELS && frac > 0) {
+        const a = chosen(head);
+        const b = chosen(head + 1);
+        ctx.lineTo(a.x + (b.x - a.x) * frac, a.y + (b.y - a.y) * frac);
+    }
+    ctx.stroke();
+
+    // Nodes: candidates fade in as they come down toward the head; ones not picked fade away.
+    for (let level = 0; level < LEVELS; level++) {
+        const rel = level - (head + frac); // levels above the head (negative: already passed)
+        if (rel > 5) break;
+        levels[level].nodes.forEach((n, j) => {
+            const p = at(level, n);
+            if (p.y < -20 || p.y > h + 20) return;
+            const picked = j === levels[level].pick;
+            let alpha: number;
+            if (rel <= 0) alpha = picked ? 0.5 : 0.22 * clamp(1 + rel / 1.5, 0, 1);
+            else alpha = (picked && rel < 1 ? 0.22 + 0.28 * (1 - rel) : 0.22) * clamp(1 - (rel - 1) / 4, 0, 1);
+            if (alpha <= 0.005) return;
+            ctx.fillStyle = rgba(alpha);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, picked && rel <= 0 ? 3.2 : 2.6, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    // A soft ring marks the head of the climb.
+    const tip = chosen(Math.min(head, LEVELS - 1));
+    ctx.strokeStyle = rgba(0.16);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 8, 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+export default function Stage() {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        const root = rootRef.current;
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext('2d');
+        if (!root || !canvas || !ctx) return;
+
+        const levels = buildGraph();
+        const reduced = prefersReducedMotion();
+        let ink = readInk();
+        let w = 0;
+        let h = 0;
+        let target = 0;
+        let current = 0;
+        let frame = 0;
+
+        const render = () => {
+            root.style.setProperty('--p', current.toFixed(4));
+            draw(ctx, w, h, current, levels, ink);
+        };
+
+        // Ease toward the scroll position so wheel steps glide instead of jumping.
+        const tick = () => {
+            frame = 0;
+            current += (target - current) * 0.14;
+            if (Math.abs(target - current) < 0.0004) current = target;
+            render();
+            if (current !== target) frame = requestAnimationFrame(tick);
+        };
+
+        const resize = () => {
+            const dpr = window.devicePixelRatio || 1;
+            w = canvas.clientWidth;
+            h = canvas.clientHeight;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            render();
+        };
+
+        const resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(canvas);
+
+        // Re-read colors when the theme changes.
+        const themeObserver = new MutationObserver(() => {
+            ink = readInk();
+            render();
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+        const unsubscribe = subscribeScroll(({ progress }) => {
+            target = progress;
+            if (reduced) {
+                current = target;
+                render();
+            } else if (!frame) {
+                frame = requestAnimationFrame(tick);
+            }
+        });
+        current = target;
+        resize();
+
+        return () => {
+            unsubscribe();
+            resizeObserver.disconnect();
+            themeObserver.disconnect();
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, []);
+
+    return (
+        <div ref={rootRef} aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-0 overflow-hidden bg-gradient-to-b from-stage to-stage-2">
+            {BLOBS.map((b, i) => (
+                <div
+                    key={i}
+                    className="absolute rounded-full"
+                    style={{
+                        left: `${b.x}%`,
+                        top: `${b.y}%`,
+                        width: `${b.size}vmax`,
+                        height: `${b.size}vmax`,
+                        background: `radial-gradient(closest-side, rgb(var(--stage-blob) / ${b.alpha}), rgb(var(--stage-blob) / 0))`,
+                        transform: `translate(-50%, -50%) translate3d(calc(var(--p, 0) * ${b.dx}vw), calc(var(--p, 0) * ${b.dy}vh), 0)`,
+                    }}
+                />
+            ))}
+            {/* Faded in the middle, where the scenes' text sits, so the graph never competes with it. */}
+            <canvas
+                ref={canvasRef}
+                className="absolute inset-0 size-full"
+                style={{
+                    maskImage: 'radial-gradient(ellipse 46% 36% at 50% 50%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 46% 36% at 50% 50%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
+                }}
+            />
+        </div>
+    );
+}

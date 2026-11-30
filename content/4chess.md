@@ -2,6 +2,7 @@
 title: 4Chess
 kind: project
 summary: A four-player chess clock that syncs across devices
+featured: true
 start: 2023
 end: 2024
 image: 4chess_preview.png

@@ -2,6 +2,7 @@
 title: This Website
 kind: project
 summary: The site you're on
+featured: true
 start: 2024
 end: present
 tools: [Next.js, TypeScript, Tailwind CSS, Cloudflare]

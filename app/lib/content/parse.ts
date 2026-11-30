@@ -34,6 +34,8 @@ export interface ContentNode {
     tools: string[];
     team: Person[];
     links: LinkRef[];
+    /** Shown on the home page. */
+    featured: boolean;
     body: string;
     /** Ids this note links to with [[wikilinks]] (deduplicated, in order). */
     outgoing: string[];
@@ -123,6 +125,7 @@ export function parseNode(id: string, source: string): ContentNode {
             if (!label || !url) throw new Error('each "links" entry needs a label and url');
             return { label, url };
         }),
+        featured: data.featured === true,
         body,
         outgoing: extractWikilinks(body),
     };

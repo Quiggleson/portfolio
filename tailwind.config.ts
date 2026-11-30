@@ -42,6 +42,7 @@ const config: Config = {
         secondary: { DEFAULT: token('secondary'), foreground: token('secondary-foreground') },
         border: token('border'),
         ring: token('ring'),
+        stage: { DEFAULT: token('stage'), 2: token('stage-2'), blob: token('stage-blob'), ink: token('stage-ink') },
 
         // Legacy palette for the 3SAT analyzer (not themed yet; it renders in light mode).
         sat: {
