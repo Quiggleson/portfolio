@@ -9,6 +9,8 @@ const nunito = Nunito({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Robert Quigley",
   description: "Projects, work, and side quests of Robert Quigley.",
+  // The dev site (dev.quiggleson.com) stays out of search results.
+  ...(process.env.NEXT_PUBLIC_SITE_ENV === 'dev' && { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({

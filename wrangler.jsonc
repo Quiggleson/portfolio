@@ -18,5 +18,18 @@
         "pattern": "www.quiggleson.com",
         "custom_domain": true
     }
-  ]
+  ],
+  // Dev site: a separate Worker on its own subdomain, so production is never touched.
+  // Deploy with `npm run deploy:dev` (scripts/deploy-dev.mjs).
+  "env": {
+    "dev": {
+      "name": "portfolio-dev",
+      "routes": [
+        {
+          "pattern": "dev.quiggleson.com",
+          "custom_domain": true
+        }
+      ]
+    }
+  }
 }

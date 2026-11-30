@@ -12,6 +12,10 @@
 
 The site deploys to Cloudflare Workers via OpenNext, where `fs` doesn't exist at request time, even for pages Next prerenders. Never read files at runtime. Notes in `content/*.md` are bundled into `app/lib/content/notes.generated.ts` by `scripts/content.mjs`, which `next.config.mjs` runs on every dev/build. To test the real runtime: `npx opennextjs-cloudflare build && npx wrangler dev`.
 
+## Dev site
+
+`npm run deploy:dev` builds with `NEXT_PUBLIC_SITE_ENV=dev` and deploys the `dev` environment in `wrangler.jsonc`: a separate Worker (`portfolio-dev`) on `dev.quiggleson.com`, marked "dev" in the nav and kept out of search results. `npm run deploy` is production (`quiggleson.com`); never deploy production without Robert asking.
+
 ## Dependencies
 
 Before recommending or adding any package, check it first:
