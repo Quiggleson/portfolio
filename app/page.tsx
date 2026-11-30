@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
 import Panel from "./components/panel";
-import { linkClass, noteHref } from "./components/rich-text";
+import { linkClass, noteHref } from "./components/links";
 import { getContentGraph } from "./lib/content";
 
 const basePath = process.env.NEXT_PUBLIC_ROOT_PATH ?? '';

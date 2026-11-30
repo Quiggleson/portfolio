@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, ReactNode, useEffect, useState } from "react";
 import Panel from "../components/panel";
-import { linkClass } from "../components/rich-text";
+import { linkClass } from "../components/links";
 import type { NodeKind } from "../lib/content/parse";
 
 export interface ProjectItem {

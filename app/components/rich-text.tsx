@@ -1,18 +1,13 @@
 import Link from "next/link";
 import { Fragment, ReactNode } from "react";
 import { slugify } from "../lib/content/parse";
+import { linkClass, noteHref } from "./links";
 
 // A deliberately small markdown subset for note bodies:
 // paragraphs (blank line), [[wikilinks]], [[id|label]], [label](url), **bold**, *italic*.
 
 const INLINE = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
 
-export const linkClass = "text-primary underline underline-offset-2 hover:opacity-75";
-
-/** Where a note lives on the site. Every note is on /projects for now. */
-export function noteHref(id: string) {
-    return `/projects#${id}`;
-}
 
 function inline(text: string, knownIds: Set<string>): ReactNode[] {
     const out: ReactNode[] = [];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import RichText, { noteHref } from "../components/rich-text";
+import { noteHref } from "../components/links";
+import RichText from "../components/rich-text";
 import { formatRange, getContentGraph, slugify } from "../lib/content";
 import ProjectsView, { ProjectItem } from "./projects-view";
 
