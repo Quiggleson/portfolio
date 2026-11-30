@@ -13,8 +13,7 @@
  *   surface / surface-foreground cards, nav, menus
  *   muted / muted-foreground     subtle fills, secondary text
  *   primary / -foreground        brand + main actions (purple, a nod to purple.com)
- *   secondary / -foreground      soft brand fills (chips, tags)
- *   accent / -foreground         achievements and points
+ *   secondary / -foreground      soft brand fills
  *   border, ring                 lines and focus rings
  *
  * To add a theme: copy a block below as [data-theme="<id>"], change the values,
@@ -24,19 +23,17 @@
     :root,
     [data-theme="light"] {
         color-scheme: light;
-        --background: 238 240 243;
-        --foreground: 24 24 27;
-        --surface: 255 255 255;
-        --surface-foreground: 24 24 27;
-        --muted: 228 231 236;
-        --muted-foreground: 88 95 109;
+        --background: 191 191 191;
+        --foreground: 0 0 0;
+        --surface: 217 217 217;
+        --surface-foreground: 0 0 0;
+        --muted: 204 204 204;
+        --muted-foreground: 64 68 76;
         --primary: 125 38 205;
         --primary-foreground: 255 255 255;
-        --secondary: 237 232 246;
+        --secondary: 222 210 240;
         --secondary-foreground: 76 42 122;
-        --accent: 154 101 16;
-        --accent-foreground: 255 255 255;
-        --border: 214 218 224;
+        --border: 0 0 0;
         --ring: 125 38 205;
     }
 
@@ -44,17 +41,15 @@
         color-scheme: dark;
         --background: 14 16 20;
         --foreground: 230 232 236;
-        --surface: 24 27 34;
+        --surface: 30 33 40;
         --surface-foreground: 230 232 236;
-        --muted: 36 40 50;
+        --muted: 44 48 58;
         --muted-foreground: 156 163 176;
         --primary: 182 132 242;
         --primary-foreground: 20 8 31;
         --secondary: 42 33 64;
         --secondary-foreground: 220 203 247;
-        --accent: 242 193 78;
-        --accent-foreground: 31 22 4;
-        --border: 46 50 61;
+        --border: 70 74 86;
         --ring: 182 132 242;
     }
 

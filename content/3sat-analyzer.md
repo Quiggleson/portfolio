@@ -1,9 +1,7 @@
 ---
 title: 3SAT Analyzer
 kind: project
-status: unlocked
-unlock: Build an interactive tool for poking at 3SAT instances
-points: 50
+summary: An interactive tool for exploring 3SAT instances
 start: 2024-01
 end: present
 image: sat_preview.png

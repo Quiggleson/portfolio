@@ -7,7 +7,7 @@ import { slugify } from "../lib/content/parse";
 
 const INLINE = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
 
-export const linkClass = "font-semibold text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary";
+export const linkClass = "text-primary underline underline-offset-2 hover:opacity-75";
 
 /** Where a note lives on the site. Every note is on /projects for now. */
 export function noteHref(id: string) {

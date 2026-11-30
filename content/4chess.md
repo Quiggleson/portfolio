@@ -1,9 +1,7 @@
 ---
 title: 4Chess
 kind: project
-status: unlocked
-unlock: Keep four chess clocks in sync over wifi
-points: 50
+summary: A four-player chess clock that syncs across devices
 start: 2023
 end: 2024
 image: 4chess_preview.png

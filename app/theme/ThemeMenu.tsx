@@ -76,14 +76,14 @@ export default function ThemeMenu() {
                 aria-expanded={open}
                 aria-label="Change theme"
                 onClick={() => setOpen((o) => !o)}
-                className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid size-9 place-items-center rounded p-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <ThemeIcon pref={pref} />
             </button>
             {open && (
                 <div
                     role="menu"
-                    className="absolute right-0 top-11 z-50 min-w-36 rounded-xl border border-border bg-surface p-1 text-surface-foreground shadow-lg"
+                    className="absolute right-0 top-11 z-50 min-w-32 border border-border bg-surface text-surface-foreground"
                 >
                     {options.map((o) => (
                         <button
@@ -91,11 +91,11 @@ export default function ThemeMenu() {
                             role="menuitemradio"
                             aria-checked={pref === o.id}
                             onClick={() => choose(o.id)}
-                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-muted"
                         >
                             <ThemeIcon pref={o.id} />
                             <span className="flex-1">{o.label}</span>
-                            {pref === o.id && <span aria-hidden className="text-primary">●</span>}
+                            {pref === o.id && <span aria-hidden>✓</span>}
                         </button>
                     ))}
                 </div>

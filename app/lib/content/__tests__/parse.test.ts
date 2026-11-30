@@ -33,13 +33,13 @@ describe('wikilinks', () => {
 describe('parseNode', () => {
     it('parses a full note', () => {
         const node = parseNode('scribe', note(
-            'title: Scribe\nkind: project\nstart: 2024-01\nend: present\npoints: 50\ntools: [Python]\nteam:\n  - name: A\n    url: https://a.dev\n  - B\nlinks:\n  - label: GitHub\n    url: https://github.com',
+            'title: Scribe\nkind: project\nsummary: Lecture notes\nstart: 2024-01\nend: present\ntools: [Python]\nteam:\n  - name: A\n    url: https://a.dev\n  - B\nlinks:\n  - label: GitHub\n    url: https://github.com',
             'Built at [[Oakland University]].',
         ));
         expect(node).toMatchObject({
-            id: 'scribe', title: 'Scribe', kind: 'project', status: 'unlocked', start: '2024-01', end: 'present',
-            points: 50, tools: ['Python'], team: [{ name: 'A', url: 'https://a.dev' }, { name: 'B' }],
-            links: [{ label: 'GitHub', url: 'https://github.com' }], placeholder: false, outgoing: ['oakland-university'],
+            id: 'scribe', title: 'Scribe', kind: 'project', summary: 'Lecture notes', start: '2024-01', end: 'present',
+            tools: ['Python'], team: [{ name: 'A', url: 'https://a.dev' }, { name: 'B' }],
+            links: [{ label: 'GitHub', url: 'https://github.com' }], outgoing: ['oakland-university'],
         });
     });
 
@@ -51,10 +51,8 @@ describe('parseNode', () => {
         ['kind: project', '"title" is required'],
         ['title: X', '"kind" must be one of'],
         ['title: X\nkind: nope', '"kind" must be one of'],
-        ['title: X\nkind: hobby\nstatus: maybe', '"status" must be one of'],
         ['title: X\nkind: hobby\nstart: 24-01', '"start" must look like'],
         ['title: X\nkind: hobby\nstart: 2024-13', '"start" must look like'],
-        ['title: X\nkind: hobby\npoints: -1', '"points" must be'],
         ['title: X\nkind: hobby\ntools: Python', '"tools" must be a list'],
         ['title: X\nkind: hobby\nlinks:\n  - label: Only label', 'needs a label and url'],
     ])('rejects bad data: %s', (front, message) => {

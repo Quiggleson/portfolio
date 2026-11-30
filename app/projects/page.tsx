@@ -15,37 +15,32 @@ export default function Projects() {
     const knownIds = new Set(Object.keys(byId));
 
     const items: ProjectItem[] = nodes.map((node) => {
-        // Outgoing links and backlinks, excluding secret notes so they stay secret.
-        const connected = [...node.outgoing, ...(backlinks[node.id] ?? [])]
+        // Notes this one links to, plus notes that link here.
+        const related = [...node.outgoing, ...(backlinks[node.id] ?? [])]
             .filter((id, i, all) => all.indexOf(id) === i && id !== node.id)
             .map((id) => byId[id])
-            .filter((n) => n && n.status !== 'hidden');
+            .filter(Boolean);
 
         return {
             id: node.id,
             title: node.title,
             kind: node.kind,
-            status: node.status,
-            unlock: node.unlock,
-            points: node.points,
+            summary: node.summary,
             dateLabel: formatRange(node.start, node.end),
             image: node.image ? `${basePath}/${node.image}` : undefined,
-            placeholder: node.placeholder,
             tools: node.tools.map((name) => ({ name, href: knownIds.has(slugify(name)) ? noteHref(slugify(name)) : undefined })),
             team: node.team,
             links: node.links,
-            connections: connected.map((n) => ({ id: n.id, title: n.title })),
+            related: related.map((n) => ({ id: n.id, title: n.title })),
             body: node.body ? <RichText text={node.body} knownIds={knownIds} /> : null,
         };
     });
 
     return (
-        <main className="mx-auto max-w-3xl px-4 pb-24 pt-8 sm:pt-12">
-            <header className="mb-6">
-                <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Projects</h1>
-                <p className="mt-2 text-lg text-muted-foreground">
-                    Work, school, things I&apos;ve built, and side quests along the way.
-                </p>
+        <main className="mx-auto w-full max-w-5xl pb-[20vh] pt-4 sm:w-[90vw]">
+            <header className="mb-6 px-2 sm:px-0">
+                <h1 className="text-3xl">Projects</h1>
+                <p className="text-xl text-muted-foreground">Work, school, things I&apos;ve built, and side quests along the way.</p>
             </header>
             <ProjectsView items={items} />
         </main>

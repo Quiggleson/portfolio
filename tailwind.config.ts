@@ -29,25 +29,9 @@ const config: Config = {
             transform: 'translateY(0)',
           },
         },
-        toastIn: {
-          '0%': { opacity: '0', transform: 'translateY(120%) scale(.96)' },
-          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
-        },
-        toastOut: {
-          '0%': { opacity: '1', transform: 'translateY(0)' },
-          '100%': { opacity: '0', transform: 'translateY(120%)' },
-        },
-        badgePop: {
-          '0%': { transform: 'scale(.4) rotate(-20deg)', opacity: '0' },
-          '60%': { transform: 'scale(1.15) rotate(4deg)', opacity: '1' },
-          '100%': { transform: 'scale(1) rotate(0)' },
-        },
       },
       animation: {
         fadeInBottom: 'fadeInBottom 1s ease-out',
-        toastIn: 'toastIn .5s cubic-bezier(.2,.9,.3,1.2) both',
-        toastOut: 'toastOut .4s ease-in both',
-        badgePop: 'badgePop .6s .25s ease-out both',
       },
       colors: {
         background: token('background'),
@@ -56,7 +40,6 @@ const config: Config = {
         muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
         primary: { DEFAULT: token('primary'), foreground: token('primary-foreground') },
         secondary: { DEFAULT: token('secondary'), foreground: token('secondary-foreground') },
-        accent: { DEFAULT: token('accent'), foreground: token('accent-foreground') },
         border: token('border'),
         ring: token('ring'),
 

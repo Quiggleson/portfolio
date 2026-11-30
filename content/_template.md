@@ -4,9 +4,7 @@
 
 title: My Thing                 # required
 kind: project                   # professional | project | hobby
-status: unlocked                # unlocked | in-progress | locked | hidden (secret, revealed on click)
-unlock: Do the thing            # one line, phrased like an achievement's unlock condition
-points: 25                      # XP this is worth
+summary: One line about it      # shown under the title
 start: 2024-01                  # 2024 or 2024-01
 end: present                    # 2024, 2024-01, or present
 image: my_thing_preview.png     # optional, a file in /public; shown in the parallax window
@@ -17,7 +15,6 @@ team:
 links:
   - label: GitHub
     url: https://github.com/Quiggleson
-placeholder: false              # true shows a "placeholder" tag until the real story is written
 ---
 The story. Separate paragraphs with a blank line.
 

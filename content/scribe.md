@@ -1,9 +1,7 @@
 ---
 title: Scribe
 kind: project
-status: unlocked
-unlock: Ship a senior project with a six-person team
-points: 50
+summary: AI-powered lecture transcription and summaries
 start: 2024-01
 end: 2024-04
 image: scribe_preview.png

@@ -1,11 +1,8 @@
 ---
 title: Job Title @ Company
 kind: professional
-status: unlocked
-unlock: One line on what you were hired to do
-points: 100
+summary: "Placeholder: one line on the role"
 end: present
-placeholder: true
 ---
 Placeholder: what you work on, what you shipped, and what you're proud of.
 

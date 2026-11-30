@@ -15,23 +15,15 @@ export default function TopNav() {
     const isActive = (href: string) => href === '/' ? pathname === '/' : pathname.startsWith(href);
 
     return (
-        <header className="sticky top-0 z-50 h-14 min-h-14 w-full border-b border-border bg-surface/80 text-surface-foreground backdrop-blur">
-            <nav className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
-                <Link href="/" className="mr-auto flex items-center gap-2 font-bold tracking-tight">
-                    <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">RQ</span>
-                    <span className="hidden sm:inline">Robert Quigley</span>
-                </Link>
+        <header className="sticky top-0 z-50 h-14 min-h-14 w-full overflow-x-auto border-b border-border bg-surface text-surface-foreground">
+            <nav className="flex h-full min-w-max items-center gap-1 px-3 sm:gap-3 sm:pr-5">
+                <Link href="/" className="mr-auto whitespace-nowrap rounded p-2 hover:bg-muted">Robert Quigley</Link>
                 {links.map((link) => (
                     <Link
                         key={link.href}
                         href={link.href}
                         aria-current={isActive(link.href) ? 'page' : undefined}
-                        className={
-                            "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors " +
-                            (isActive(link.href)
-                                ? "bg-secondary text-secondary-foreground"
-                                : "text-muted-foreground hover:bg-muted hover:text-foreground")
-                        }
+                        className={`whitespace-nowrap rounded p-2 hover:bg-muted ${isActive(link.href) ? 'underline underline-offset-4' : ''}`}
                     >
                         {link.name}
                     </Link>

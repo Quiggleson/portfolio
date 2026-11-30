@@ -16,11 +16,6 @@ import { parse as parseYaml } from 'yaml';
 export const NODE_KINDS = ['professional', 'project', 'hobby'] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
-// unlocked: done. in-progress: underway. locked: not done yet (shown greyed out).
-// hidden: a secret achievement, shown as "???" until clicked.
-export const NODE_STATUSES = ['unlocked', 'in-progress', 'locked', 'hidden'] as const;
-export type NodeStatus = (typeof NODE_STATUSES)[number];
-
 export interface LinkRef { label: string; url: string }
 export interface Person { name: string; url?: string }
 
@@ -28,10 +23,8 @@ export interface ContentNode {
     id: string;
     title: string;
     kind: NodeKind;
-    status: NodeStatus;
-    /** One line, phrased like an achievement's unlock condition. */
-    unlock: string;
-    points: number;
+    /** One line shown under the title. */
+    summary: string;
     /** 'YYYY' or 'YYYY-MM'. */
     start?: string;
     /** 'YYYY', 'YYYY-MM', or 'present'. */
@@ -41,8 +34,6 @@ export interface ContentNode {
     tools: string[];
     team: Person[];
     links: LinkRef[];
-    /** Marks filler content that still needs the real story. */
-    placeholder: boolean;
     body: string;
     /** Ids this note links to with [[wikilinks]] (deduplicated, in order). */
     outgoing: string[];
@@ -87,8 +78,7 @@ function list<T>(value: unknown, field: string, map: (item: unknown) => T): T[] 
     return value.map(map);
 }
 
-function oneOf<T extends string>(value: unknown, allowed: readonly T[], field: string, fallback?: T): T {
-    if ((value === undefined || value === null) && fallback) return fallback;
+function oneOf<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
     if (allowed.includes(value as T)) return value as T;
     throw new Error(`"${field}" must be one of ${allowed.join(', ')} (got ${JSON.stringify(value)})`);
 }
@@ -110,16 +100,11 @@ export function parseNode(id: string, source: string): ContentNode {
     const title = str(data.title);
     if (!title) throw new Error('"title" is required');
 
-    const points = data.points === undefined ? 0 : Number(data.points);
-    if (!Number.isFinite(points) || points < 0) throw new Error('"points" must be a non-negative number');
-
     return {
         id,
         title,
         kind: oneOf(data.kind, NODE_KINDS, 'kind'),
-        status: oneOf(data.status, NODE_STATUSES, 'status', 'unlocked'),
-        unlock: str(data.unlock) ?? '',
-        points,
+        summary: str(data.summary) ?? '',
         start: date(data.start, 'start'),
         end: date(data.end, 'end', true),
         image: str(data.image),
@@ -138,7 +123,6 @@ export function parseNode(id: string, source: string): ContentNode {
             if (!label || !url) throw new Error('each "links" entry needs a label and url');
             return { label, url };
         }),
-        placeholder: data.placeholder === true,
         body,
         outgoing: extractWikilinks(body),
     };
