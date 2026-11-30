@@ -92,10 +92,11 @@
 
 /*
  * Home page scenes: when scrolling stops near a scene, settle it in the middle of the screen.
- * "proximity" only snaps when already close, so stopping between scenes stays put.
- * Applies only while the scroll container holds scenes (other pages scroll freely).
+ * Normally SmoothScroll (Lenis) does this along with softening the wheel; this CSS version is the
+ * fallback when it isn't running (reduced motion). CSS snapping fights script-driven scrolling,
+ * so it's off while Lenis is active (Lenis adds the "lenis" class to the scroll container).
  */
-#scroll-root:has([data-scene]) {
+#scroll-root:has([data-scene]):not(.lenis) {
     scroll-snap-type: y proximity;
 }
 
