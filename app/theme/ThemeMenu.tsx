@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { THEME_STORAGE_KEY, ThemeId, ThemePreference, isThemeId, themes } from './themes';
 
 function systemTheme(): ThemeId {
@@ -40,7 +41,11 @@ const options: { id: ThemePreference; label: string }[] = [
 export default function ThemeMenu() {
     const pref = useSyncExternalStore(subscribe, readPreference, () => 'system' as ThemePreference);
     const [open, setOpen] = useState(false);
-    const rootRef = useRef<HTMLDivElement>(null);
+    // The menu renders at the top of the page (a portal into <body>), anchored under the button,
+    // so containers like the nav can't clip it or grow scrollbars.
+    const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
 
     // Follow OS changes while on 'system'.
     useEffect(() => {
@@ -51,20 +56,32 @@ export default function ThemeMenu() {
         return () => mq.removeEventListener('change', onChange);
     }, [pref]);
 
-    // Close on outside click / Escape.
+    // Close on outside click, Escape, or resize (the anchor position would be stale).
     useEffect(() => {
         if (!open) return;
+        const close = () => setOpen(false);
         const onDown = (e: PointerEvent) => {
-            if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+            const target = e.target as Node;
+            if (!buttonRef.current?.contains(target) && !menuRef.current?.contains(target)) close();
         };
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
         document.addEventListener('pointerdown', onDown);
         document.addEventListener('keydown', onKey);
+        window.addEventListener('resize', close);
         return () => {
             document.removeEventListener('pointerdown', onDown);
             document.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', close);
         };
     }, [open]);
+
+    function toggle() {
+        if (!open && buttonRef.current) {
+            const r = buttonRef.current.getBoundingClientRect();
+            setAnchor({ top: r.bottom + 6, right: window.innerWidth - r.right });
+        }
+        setOpen(!open);
+    }
 
     function choose(next: ThemePreference) {
         setOpen(false);
@@ -79,21 +96,24 @@ export default function ThemeMenu() {
     }
 
     return (
-        <div ref={rootRef} className="relative">
+        <>
             <button
+                ref={buttonRef}
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-label="Change theme"
-                onClick={() => setOpen((o) => !o)}
+                onClick={toggle}
                 className="grid size-9 place-items-center rounded p-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <ThemeIcon pref={pref} />
             </button>
-            {open && (
+            {open && anchor && createPortal(
                 <div
+                    ref={menuRef}
                     role="menu"
-                    className="absolute right-0 top-11 z-50 min-w-32 border border-border bg-surface text-surface-foreground"
+                    style={{ top: anchor.top, right: anchor.right }}
+                    className="fixed z-[100] min-w-32 border border-border bg-surface text-surface-foreground"
                 >
                     {options.map((o) => (
                         <button
@@ -108,9 +128,10 @@ export default function ThemeMenu() {
                             {pref === o.id && <span aria-hidden>✓</span>}
                         </button>
                     ))}
-                </div>
+                </div>,
+                document.body,
             )}
-        </div>
+        </>
     );
 }
 

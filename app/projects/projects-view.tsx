@@ -49,7 +49,7 @@ export default function ProjectsView({ items }: { items: ProjectItem[] }) {
 
     return (
         <>
-            <div role="tablist" aria-label="Filter" className="mb-8 flex gap-6 overflow-x-auto border-b border-border px-2 sm:px-0">
+            <div role="tablist" aria-label="Filter" className="mb-8 flex flex-wrap gap-x-6 border-b border-border px-2 sm:px-0">
                 {FILTERS.map((f) => {
                     const active = filter === f.id;
                     return (

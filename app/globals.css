@@ -90,6 +90,19 @@
     background-color: rgb(var(--muted-foreground) / 0.7);
 }
 
+/*
+ * Home page scenes: when scrolling stops near a scene, settle it in the middle of the screen.
+ * "proximity" only snaps when already close, so stopping between scenes stays put.
+ * Applies only while the scroll container holds scenes (other pages scroll freely).
+ */
+#scroll-root:has([data-scene]) {
+    scroll-snap-type: y proximity;
+}
+
+[data-scene] {
+    scroll-snap-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

@@ -43,7 +43,7 @@ export default function Scene({ children, hint, className = '' }: SceneProps) {
     }, []);
 
     return (
-        <section className={`relative flex min-h-[calc(100dvh-3.5rem)] items-center justify-center px-6 ${className}`}>
+        <section data-scene className={`relative flex min-h-[calc(100dvh-3.5rem)] items-center justify-center px-6 ${className}`}>
             <div ref={ref} className="w-full max-w-2xl text-center will-change-[opacity,transform]">
                 {children}
             </div>
