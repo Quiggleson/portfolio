@@ -16,6 +16,8 @@ The site deploys to Cloudflare Workers via OpenNext, where `fs` doesn't exist at
 
 `npm run deploy:dev` builds with `NEXT_PUBLIC_SITE_ENV=dev` and deploys the `dev` environment in `wrangler.jsonc`: a separate Worker (`portfolio-dev`) on `dev.quiggleson.com`, marked "dev" in the nav and kept out of search results. `npm run deploy` is production (`quiggleson.com`); never deploy production without Robert asking.
 
+The Cloudflare token must be the `CLOUDFLARE_API_TOKEN` environment variable, not a network secret for `api.cloudflare.com`: wrangler uploads assets with a short-lived upload token in the `Authorization` header, and a network secret overwrites that header, so asset uploads fail with 401.
+
 ## Dependencies
 
 Before recommending or adding any package, check it first:
