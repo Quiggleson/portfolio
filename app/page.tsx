@@ -3,7 +3,7 @@ import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
 import NoteLink from "./components/note-link";
 import Scene from "./components/scene";
-import SmoothScroll from "./components/smooth-scroll";
+import ScenePager from "./components/scene-pager";
 import Stage from "./components/stage";
 import { getContentGraph } from "./lib/content";
 
@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <div className="relative">
       <Stage />
-      <SmoothScroll snapSelector="[data-scene]" />
+      <ScenePager />
 
       <div className="relative z-10">
         <Scene hint={

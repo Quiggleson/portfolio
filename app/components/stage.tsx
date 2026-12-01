@@ -213,13 +213,13 @@ export default function Stage() {
                     }}
                 />
             ))}
-            {/* Faded in the middle, where the scenes' text sits, so the graph never competes with it. */}
+            {/* Faded around the reading line, where the scenes' text sits, so the graph never competes with it. */}
             <canvas
                 ref={canvasRef}
                 className="absolute inset-0 size-full"
                 style={{
-                    maskImage: 'radial-gradient(ellipse 46% 36% at 50% 50%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
-                    WebkitMaskImage: 'radial-gradient(ellipse 46% 36% at 50% 50%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
+                    maskImage: 'radial-gradient(ellipse 46% 36% at 50% 40%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 46% 36% at 50% 40%, rgb(0 0 0 / 0.12) 35%, #000 100%)',
                 }}
             />
         </div>

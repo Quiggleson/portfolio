@@ -1,6 +1,13 @@
 // One shared, frame-throttled scroll listener for the page's scroll container (#scroll-root in
 // app/layout.tsx). Scroll-driven components subscribe here instead of each adding their own.
 
+/**
+ * Where a scene's content rests on screen, as a fraction of the viewport from the top.
+ * 0.5 would be dead center; a little above reads more naturally. Shared by ScenePager (where
+ * scenes come to rest) and Scene (where they're fully visible).
+ */
+export const READING_LINE = 0.4;
+
 export interface ScrollState {
     /** scrollTop of the container. */
     top: number;

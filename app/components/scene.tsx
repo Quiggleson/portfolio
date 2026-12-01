@@ -1,13 +1,14 @@
 'use client';
 
 import { ReactNode, useEffect, useRef } from "react";
-import { prefersReducedMotion, subscribeScroll } from "./scroll-root";
+import { READING_LINE, prefersReducedMotion, subscribeScroll } from "./scroll-root";
 
 // One idea on the home page's stage. Each scene fills the screen; its content rises slightly and
-// fades in as it reaches the middle of the viewport, holds there, then fades out drifting upward.
+// fades in as it reaches the reading line (a bit above the middle of the viewport), holds there,
+// then fades out drifting upward.
 // Only one scene is fully visible at a time, so the reader's eye always knows where to go.
 
-const HOLD = 0.1;   // within ±10% of the viewport from center: fully visible
+const HOLD = 0.1;   // within ±10% of the viewport from the reading line: fully visible
 const FADE = 0.42;  // beyond ±42%: fully hidden
 const DRIFT = 90;   // px of extra vertical travel per viewport of distance
 
@@ -32,8 +33,8 @@ export default function Scene({ children, hint, className = '' }: SceneProps) {
             const el = ref.current;
             if (!el) return;
             const rect = el.getBoundingClientRect();
-            // Signed distance of this scene's center from the viewport center, in viewports.
-            const d = (rect.top + rect.height / 2 - (rootTop + height / 2)) / height;
+            // Signed distance of this scene's center from the reading line, in viewports.
+            const d = (rect.top + rect.height / 2 - (rootTop + READING_LINE * height)) / height;
             const t = Math.min(1, Math.max(0, (Math.abs(d) - HOLD) / (FADE - HOLD)));
             const opacity = String(1 - smoothstep(t));
             el.style.opacity = opacity;

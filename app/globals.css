@@ -91,17 +91,18 @@
 }
 
 /*
- * Home page scenes: when scrolling stops near a scene, settle it in the middle of the screen.
- * Normally SmoothScroll (Lenis) does this along with softening the wheel; this CSS version is the
- * fallback when it isn't running (reduced motion). CSS snapping fights script-driven scrolling,
- * so it's off while Lenis is active (Lenis adds the "lenis" class to the scroll container).
+ * Home page: ScenePager (app/components/scene-pager.tsx) moves between scenes, so the scroll
+ * container hides its scrollbar (the stage's climbing graph shows progress), leaves vertical
+ * swiping to the pager while keeping pinch-zoom, and doesn't bounce or pull-to-refresh.
  */
-#scroll-root:has([data-scene]):not(.lenis) {
-    scroll-snap-type: y proximity;
+#scroll-root:has([data-scene]) {
+    scrollbar-width: none;
+    touch-action: pinch-zoom;
+    overscroll-behavior: none;
 }
 
-[data-scene] {
-    scroll-snap-align: center;
+#scroll-root:has([data-scene])::-webkit-scrollbar {
+    display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
