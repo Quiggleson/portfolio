@@ -3,14 +3,13 @@ import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
 import NoteLink from "./components/note-link";
 import Scene from "./components/scene";
-import ScenePager from "./components/scene-pager";
+import { ScrollVariantSwitcher } from "./components/scroll-variant";
 import Stage from "./components/stage";
 import { getContentGraph } from "./lib/content";
 
-// The home page: a fixed Stage in the back, Scenes that fade in and out in front of it.
-// Lines marked "Placeholder" are waiting for Robert's own words.
+// The home page: a fixed Stage in the back, Scenes that fade in and out in front of it as you
+// scroll natively. Lines marked "Placeholder" are waiting for Robert's own words.
 
-const label = "mb-6 text-lg text-muted-foreground";
 const quiet = "underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground";
 
 export default function Home() {
@@ -21,7 +20,7 @@ export default function Home() {
   return (
     <div className="relative">
       <Stage />
-      <ScenePager />
+      <ScrollVariantSwitcher />
 
       <div className="relative z-10">
         <Scene hint={
@@ -38,15 +37,13 @@ export default function Home() {
           </p>
         </Scene>
 
-        <Scene>
-          <p className={label}>What I do</p>
+        <Scene label="What I do">
           <p className="text-3xl leading-snug sm:text-4xl">
             Placeholder: a sentence or two about the work you do and what you&apos;re good at.
           </p>
         </Scene>
 
-        <Scene>
-          <p className={label}>Things I&apos;ve built</p>
+        <Scene label="Things I've built">
           <ul className="space-y-8">
             {featured.map((n) => (
               <li key={n.id}>
@@ -58,8 +55,7 @@ export default function Home() {
           <Link href="/projects" className={`mt-10 inline-block text-lg ${quiet}`}>See everything →</Link>
         </Scene>
 
-        <Scene>
-          <p className={label}>Side quests</p>
+        <Scene label="Side quests">
           <ul className="space-y-6">
             {sideQuests.map((n) => (
               <li key={n.id}>
@@ -70,15 +66,13 @@ export default function Home() {
           </ul>
         </Scene>
 
-        <Scene>
-          <p className={label}>How I think</p>
+        <Scene label="How I think">
           <p className="text-3xl leading-snug sm:text-4xl">
             Placeholder: one idea you believe about building things, or working with people.
           </p>
         </Scene>
 
-        <Scene>
-          <p className={label}>Say hi</p>
+        <Scene label="Say hi">
           <ul className="flex flex-wrap items-baseline justify-center gap-x-10 gap-y-4 text-2xl sm:text-3xl">
             <li><a href="https://github.com/Quiggleson" target="_blank" rel="noreferrer" className={quiet}>GitHub</a></li>
             <li className="text-muted-foreground">LinkedIn (placeholder)</li>

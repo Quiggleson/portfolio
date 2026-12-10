@@ -18,6 +18,7 @@
  *   stage, stage-2               home page backdrop (top and bottom of its gradient)
  *   stage-blob                   soft shapes drifting on the backdrop
  *   stage-ink                    the background graph's nodes and edges (drawn translucent)
+ *   stage-light                  lighting on the backdrop (the "light" scroll experiment)
  *
  * To add a theme: copy a block below as [data-theme="<id>"], change the values,
  * and register the id in app/theme/themes.ts.
@@ -42,6 +43,7 @@
         --stage-2: 158 158 158;
         --stage-blob: 204 204 204;
         --stage-ink: 24 24 24;
+        --stage-light: 226 226 226;
     }
 
     [data-theme="dark"] {
@@ -62,6 +64,7 @@
         --stage-2: 14 14 14;
         --stage-blob: 54 54 54;
         --stage-ink: 236 236 236;
+        --stage-light: 92 92 92;
     }
 
     body {
@@ -88,21 +91,6 @@
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: rgb(var(--muted-foreground) / 0.7);
-}
-
-/*
- * Home page: ScenePager (app/components/scene-pager.tsx) moves between scenes, so the scroll
- * container hides its scrollbar (the stage's climbing graph shows progress), leaves vertical
- * swiping to the pager while keeping pinch-zoom, and doesn't bounce or pull-to-refresh.
- */
-#scroll-root:has([data-scene]) {
-    scrollbar-width: none;
-    touch-action: pinch-zoom;
-    overscroll-behavior: none;
-}
-
-#scroll-root:has([data-scene])::-webkit-scrollbar {
-    display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
