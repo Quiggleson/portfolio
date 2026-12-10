@@ -94,3 +94,15 @@ export function readScenePosition(): number {
     }
     return anchors.length - 1;
 }
+
+/** Smoothly scrolls #scroll-root so scene `index` sits on the reading line (the first scene: the top). */
+export function scrollToScene(index: number) {
+    const root = document.getElementById('scroll-root');
+    const scene = root?.querySelectorAll<HTMLElement>('[data-scene]')[index];
+    if (!root || !scene) return;
+    const view = root.clientHeight;
+    const top = index === 0
+        ? 0
+        : root.scrollTop + sceneTextCenter(scene.getBoundingClientRect(), root.getBoundingClientRect().top, view) - READING_LINE * view;
+    root.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}

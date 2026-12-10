@@ -46,6 +46,7 @@ export default function Scene({ children, label, hint }: SceneProps) {
         <section
             ref={sectionRef}
             data-scene
+            data-scene-label={label}
             className="relative flex flex-col px-6"
             // Padding below moves the text's center up from the middle to the reading line.
             // "safe center": a scene taller than the screen starts at the top instead of being cut off.

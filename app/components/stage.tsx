@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion, readScenePosition, subscribeScroll } from "./scroll-root";
+import { prefersReducedMotion, readScenePosition, scrollToScene, subscribeScroll } from "./scroll-root";
 
 // The home page's backdrop: a fixed layer that never scrolls. Content (Scenes) comes and goes
 // in front of it while it changes slowly with the scroll:
@@ -10,6 +10,7 @@ import { prefersReducedMotion, readScenePosition, subscribeScroll } from "./scro
 //    scene: the edge grows as you scroll from one scene toward the next, and lands on the next node
 //    as that scene reaches the reading line, marked by a ring that expands and fades. Every node
 //    reached keeps a ring, so the graph doubles as a record of how far you've read.
+//    Each scene's node is also a link: clicking it scrolls to that scene.
 // It only animates while scrolling (and briefly after a landing); colors come from the theme's
 // stage tokens.
 
@@ -63,7 +64,19 @@ function readInk(): string {
 interface Pulse { level: number; start: number }
 const PULSE_MS = 1100;
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, climb: number, levels: Level[], ink: string, pulses: Pulse[], now: number) {
+/** Where a scene's node (the picked node of each level) was drawn, and how strongly. */
+interface NodeSpot { level: number; x: number; y: number; alpha: number }
+
+/** How visible the canvas mask (below) leaves a point: faint in the middle, where the text is. */
+function maskAt(x: number, y: number, w: number, h: number): number {
+    const r = Math.hypot((x - 0.5 * w) / (0.46 * w), (y - 0.4 * h) / (0.36 * h));
+    return clamp(0.12 + 0.88 * ((r - 0.35) / 0.65), 0.12, 1);
+}
+
+function draw(
+    ctx: CanvasRenderingContext2D, w: number, h: number, climb: number, levels: Level[], ink: string, pulses: Pulse[], now: number,
+): NodeSpot[] {
+    const spots: NodeSpot[] = [];
     ctx.clearRect(0, 0, w, h);
     const rgba = (a: number) => `rgba(${ink},${a.toFixed(3)})`;
 
@@ -116,6 +129,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, climb: number
             else if (rel <= 0) alpha = 0.22 * clamp(1 + rel / 1.5, 0, 1);
             else alpha = (picked && rel < 1 ? 0.22 + 0.28 * (1 - rel) : 0.22) * clamp(1 - (rel - 1) / 4, 0, 1);
             if (alpha <= 0.005) return;
+            if (picked) spots.push({ level, x: p.x, y: p.y, alpha });
             ctx.fillStyle = rgba(alpha);
             ctx.beginPath();
             ctx.arc(p.x, p.y, reached ? 4.5 : 2.6, 0, Math.PI * 2);
@@ -142,11 +156,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, climb: number
         ctx.arc(p.x, p.y, 10 + e * Math.min(w, h) * 0.35, 0, Math.PI * 2);
         ctx.stroke();
     }
+    return spots;
 }
+
+/** Most scene nodes on screen at once; each gets one of these clickable spots. */
+const NODE_BUTTONS = 8;
 
 export default function Stage() {
     const rootRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -165,10 +184,27 @@ export default function Stage() {
         const current = { progress: 0, climb: 0 };
         let pulses: Pulse[] = [];
 
+        // Clickable spots follow the scene nodes that are clearly visible (not the ones faded out
+        // behind the text in the middle, so they never cover links).
+        const placeButtons = (spots: NodeSpot[]) => {
+            const scenes = document.querySelectorAll<HTMLElement>('#scroll-root [data-scene]');
+            const inside = (s: NodeSpot) => s.x >= 16 && s.x <= w - 16 && s.y >= 16 && s.y <= h - 16;
+            const targets = spots.filter((s) => s.level < scenes.length && inside(s) && s.alpha * maskAt(s.x, s.y, w, h) >= 0.1);
+            buttonsRef.current.forEach((button, i) => {
+                if (!button) return;
+                const spot = targets[i];
+                button.hidden = !spot;
+                if (!spot) return;
+                button.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px)`;
+                button.dataset.level = String(spot.level);
+                button.setAttribute('aria-label', `Go to ${scenes[spot.level].dataset.sceneLabel ?? 'the top'}`);
+            });
+        };
+
         const render = (now = performance.now()) => {
             root.style.setProperty('--p', current.progress.toFixed(4));
             pulses = pulses.filter((p) => now - p.start < PULSE_MS);
-            draw(ctx, w, h, current.climb, levels, ink, reduced ? [] : pulses, now);
+            placeButtons(draw(ctx, w, h, current.climb, levels, ink, reduced ? [] : pulses, now));
         };
 
         // Ease toward the scroll position so wheel steps glide instead of jumping.
@@ -231,6 +267,7 @@ export default function Stage() {
     }, []);
 
     return (
+        <>
         <div ref={rootRef} aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-0 overflow-hidden bg-gradient-to-b from-stage to-stage-2">
             {BLOBS.map((b, i) => (
                 <div
@@ -256,5 +293,19 @@ export default function Stage() {
                 }}
             />
         </div>
+        {/* Clickable scene nodes, above the scenes so they can be clicked; positioned by placeButtons. */}
+        <nav aria-label="Sections" className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-20 overflow-hidden">
+            {Array.from({ length: NODE_BUTTONS }, (_, i) => (
+                <button
+                    key={i}
+                    ref={(el) => { buttonsRef.current[i] = el; }}
+                    type="button"
+                    hidden
+                    onClick={(e) => scrollToScene(Number(e.currentTarget.dataset.level))}
+                    className="pointer-events-auto absolute left-0 top-0 -ml-4 -mt-4 size-8 rounded-full border border-transparent transition-colors hover:border-stage-ink/50 focus-visible:border-stage-ink/80 focus-visible:outline-none"
+                />
+            ))}
+        </nav>
+        </>
     );
 }
