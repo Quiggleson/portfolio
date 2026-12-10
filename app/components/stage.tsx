@@ -10,7 +10,7 @@ import { prefersReducedMotion, readScenePosition, scrollToScene, subscribeScroll
 //    scene: the edge grows as you scroll from one scene toward the next, and lands on the next node
 //    as that scene reaches the reading line, marked by a ring that expands and fades. Every node
 //    reached keeps a ring, so the graph doubles as a record of how far you've read.
-//    Each scene's node is also a link: clicking it scrolls to that scene.
+//    Each scene's node is also a link: clicking it scrolls to that scene, whenever it's on screen.
 // It only animates while scrolling (and briefly after a landing); colors come from the theme's
 // stage tokens.
 
@@ -64,14 +64,8 @@ function readInk(): string {
 interface Pulse { level: number; start: number }
 const PULSE_MS = 1100;
 
-/** Where a scene's node (the picked node of each level) was drawn, and how strongly. */
-interface NodeSpot { level: number; x: number; y: number; alpha: number }
-
-/** How visible the canvas mask (below) leaves a point: faint in the middle, where the text is. */
-function maskAt(x: number, y: number, w: number, h: number): number {
-    const r = Math.hypot((x - 0.5 * w) / (0.46 * w), (y - 0.4 * h) / (0.36 * h));
-    return clamp(0.12 + 0.88 * ((r - 0.35) / 0.65), 0.12, 1);
-}
+/** Where a scene's node (the picked node of each level) was drawn. */
+interface NodeSpot { level: number; x: number; y: number }
 
 function draw(
     ctx: CanvasRenderingContext2D, w: number, h: number, climb: number, levels: Level[], ink: string, pulses: Pulse[], now: number,
@@ -129,7 +123,7 @@ function draw(
             else if (rel <= 0) alpha = 0.22 * clamp(1 + rel / 1.5, 0, 1);
             else alpha = (picked && rel < 1 ? 0.22 + 0.28 * (1 - rel) : 0.22) * clamp(1 - (rel - 1) / 4, 0, 1);
             if (alpha <= 0.005) return;
-            if (picked) spots.push({ level, x: p.x, y: p.y, alpha });
+            if (picked) spots.push({ level, x: p.x, y: p.y });
             ctx.fillStyle = rgba(alpha);
             ctx.beginPath();
             ctx.arc(p.x, p.y, reached ? 4.5 : 2.6, 0, Math.PI * 2);
@@ -184,12 +178,19 @@ export default function Stage() {
         const current = { progress: 0, climb: 0 };
         let pulses: Pulse[] = [];
 
-        // Clickable spots follow the scene nodes that are clearly visible (not the ones faded out
-        // behind the text in the middle, so they never cover links).
+        // Clickable spots follow every scene node on screen, however faded. The one exception: a node
+        // sitting right under a visible link, where the click goes to the link instead.
         const placeButtons = (spots: NodeSpot[]) => {
             const scenes = document.querySelectorAll<HTMLElement>('#scroll-root [data-scene]');
-            const inside = (s: NodeSpot) => s.x >= 16 && s.x <= w - 16 && s.y >= 16 && s.y <= h - 16;
-            const targets = spots.filter((s) => s.level < scenes.length && inside(s) && s.alpha * maskAt(s.x, s.y, w, h) >= 0.1);
+            const box = root.getBoundingClientRect();
+            const links = [...document.querySelectorAll<HTMLElement>('#scroll-root [data-scene] a, #scroll-root [data-scene] button, #scroll-root footer a')]
+                .filter((el) => getComputedStyle(el).pointerEvents !== 'none')
+                .map((el) => el.getBoundingClientRect())
+                .filter((r) => r.bottom > box.top && r.top < box.bottom);
+            const overLink = (s: NodeSpot) => links.some((r) =>
+                s.x + 16 > r.left - box.left && s.x - 16 < r.right - box.left && s.y + 16 > r.top - box.top && s.y - 16 < r.bottom - box.top);
+            const onScreen = (s: NodeSpot) => s.x >= 0 && s.x <= w && s.y >= 0 && s.y <= h;
+            const targets = spots.filter((s) => s.level < scenes.length && onScreen(s) && !overLink(s));
             buttonsRef.current.forEach((button, i) => {
                 if (!button) return;
                 const spot = targets[i];

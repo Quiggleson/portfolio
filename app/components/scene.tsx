@@ -36,9 +36,15 @@ export default function Scene({ children, label, hint }: SceneProps) {
             // Distance of the scene's text center from the reading line, in screens.
             const d = (sceneTextCenter(section.getBoundingClientRect(), rootTop, view) - READING_LINE * view) / view;
             const t = Math.min(1, Math.max(0, (Math.abs(d) - HOLD) / (FADE - HOLD)));
-            const opacity = String(1 - smoothstep(t));
-            content.style.opacity = opacity;
-            if (hintRef.current) hintRef.current.style.opacity = opacity;
+            const opacity = 1 - smoothstep(t);
+            // Fully faded text doesn't catch clicks (so it never blocks the graph's nodes).
+            const pointer = opacity < 0.05 ? 'none' : '';
+            content.style.opacity = String(opacity);
+            content.style.pointerEvents = pointer;
+            if (hintRef.current) {
+                hintRef.current.style.opacity = String(opacity);
+                hintRef.current.style.pointerEvents = pointer;
+            }
         });
     }, []);
 
