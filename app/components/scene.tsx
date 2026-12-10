@@ -19,14 +19,11 @@ interface SceneProps {
     children: ReactNode;
     /** Short name of the scene ("Things I've built"), shown above it. */
     label?: string;
-    /** Pinned to the bottom of the screen and fading with the scene, e.g. a "scroll" cue. */
-    hint?: ReactNode;
 }
 
-export default function Scene({ children, label, hint }: SceneProps) {
+export default function Scene({ children, label }: SceneProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    const hintRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         return subscribeScroll(({ height: view, rootTop }) => {
@@ -41,10 +38,6 @@ export default function Scene({ children, label, hint }: SceneProps) {
             const pointer = opacity < 0.05 ? 'none' : '';
             content.style.opacity = String(opacity);
             content.style.pointerEvents = pointer;
-            if (hintRef.current) {
-                hintRef.current.style.opacity = String(opacity);
-                hintRef.current.style.pointerEvents = pointer;
-            }
         });
     }, []);
 
@@ -62,7 +55,6 @@ export default function Scene({ children, label, hint }: SceneProps) {
                 {label && <p className="mb-6 text-lg text-muted-foreground">{label}</p>}
                 {children}
             </div>
-            {hint && <div ref={hintRef} className="absolute inset-x-0 bottom-10 flex justify-center">{hint}</div>}
         </section>
     );
 }

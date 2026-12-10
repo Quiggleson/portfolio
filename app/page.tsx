@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
+import NextSceneButton from "./components/next-scene";
 import NoteLink from "./components/note-link";
 import Scene from "./components/scene";
 import Stage from "./components/stage";
@@ -19,16 +20,10 @@ export default function Home() {
   return (
     <div className="relative">
       <Stage />
+      <NextSceneButton />
 
       <div className="relative z-10">
-        <Scene hint={
-          <div aria-hidden className="flex flex-col items-center gap-1 text-muted-foreground">
-            <span>scroll</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-bounce motion-reduce:animate-none">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </div>
-        }>
+        <Scene>
           <h1 className="text-6xl font-bold sm:text-7xl">Welcome!</h1>
           <p className="mt-4 text-xl text-muted-foreground">
             I&apos;m Robert. This website houses a collection of things I find cool.
