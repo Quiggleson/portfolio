@@ -18,7 +18,6 @@
  *   stage, stage-2               home page backdrop (top and bottom of its gradient)
  *   stage-blob                   soft shapes drifting on the backdrop
  *   stage-ink                    the background graph's nodes and edges (drawn translucent)
- *   stage-light                  lighting on the backdrop (the "light" scroll experiment)
  *
  * To add a theme: copy a block below as [data-theme="<id>"], change the values,
  * and register the id in app/theme/themes.ts.
@@ -43,7 +42,6 @@
         --stage-2: 158 158 158;
         --stage-blob: 204 204 204;
         --stage-ink: 24 24 24;
-        --stage-light: 226 226 226;
     }
 
     [data-theme="dark"] {
@@ -64,7 +62,6 @@
         --stage-2: 14 14 14;
         --stage-blob: 54 54 54;
         --stage-ink: 236 236 236;
-        --stage-light: 92 92 92;
     }
 
     body {

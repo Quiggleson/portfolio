@@ -3,7 +3,6 @@ import Link from "next/link";
 import purplePic from '../public/powered_by_purple.png'
 import NoteLink from "./components/note-link";
 import Scene from "./components/scene";
-import { ScrollVariantSwitcher } from "./components/scroll-variant";
 import Stage from "./components/stage";
 import { getContentGraph } from "./lib/content";
 
@@ -20,7 +19,6 @@ export default function Home() {
   return (
     <div className="relative">
       <Stage />
-      <ScrollVariantSwitcher />
 
       <div className="relative z-10">
         <Scene hint={

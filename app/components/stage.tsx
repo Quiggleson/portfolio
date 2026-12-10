@@ -1,32 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion, readStory, subscribeScroll } from "./scroll-root";
-import { ScrollVariant, useScrollVariant } from "./scroll-variant";
+import { prefersReducedMotion, readScenePosition, subscribeScroll } from "./scroll-root";
 
 // The home page's backdrop: a fixed layer that never scrolls. Content (Scenes) comes and goes
-// in front of it while it changes slowly with scroll progress:
+// in front of it while it changes slowly with the scroll:
 //  - soft grey shapes drift, so each part of the page is lit a little differently;
-//  - a faint graph climbs upward, inspired by the old Flash game Axon: it starts as one node at the
-//    bottom, new candidate nodes appear above, and an edge grows to one of them as you scroll.
-// It only animates while scrolling; colors come from the theme's stage tokens.
-//
-// Two of the scroll experiments (scroll-variant.tsx) use the stage to mark section boundaries:
-//  - "light": each scene has its own lighting; it shifts while you cross into the next scene.
-//  - "milestones": the graph climbs one level per scene, growing while you read and landing on the
-//    next node, with a soft pulse, when you reach the end of the scene.
-
-// Lighting per scene for the "light" experiment, cycled if there are more scenes:
-// where the light sits (% of the screen), how bright it is, and how much the backdrop dims.
-const LIGHTS = [
-    { x: 50, y: 12, k: 0.9, dim: 0 },
-    { x: 12, y: 45, k: 0.75, dim: 0.25 },
-    { x: 88, y: 30, k: 0.85, dim: 0.1 },
-    { x: 50, y: 95, k: 0.8, dim: 0.3 },
-    { x: 18, y: 10, k: 0.95, dim: 0.05 },
-    { x: 85, y: 85, k: 0.75, dim: 0.2 },
-    { x: 50, y: 50, k: 0.6, dim: 0.35 },
-];
+//  - a faint graph climbs upward, inspired by the old Flash game Axon. It climbs one level per
+//    scene: the edge grows as you scroll from one scene toward the next, and lands on the next node
+//    as that scene reaches the reading line, marked by a ring that expands and fades. Every node
+//    reached keeps a ring, so the graph doubles as a record of how far you've read.
+// It only animates while scrolling (and briefly after a landing); colors come from the theme's
+// stage tokens.
 
 const BLOBS = [
     { x: 14, y: 20, size: 75, dx: 16, dy: -28, alpha: 0.9 },
@@ -36,7 +21,6 @@ const BLOBS = [
 ];
 
 const LEVELS = 48;      // graph levels generated
-const CLIMB = 16;       // levels climbed between the top and the bottom of the page
 const MAX_WIDTH = 960;  // the graph stays in a centered column on wide screens
 
 interface Level { nodes: { x: number; dy: number }[]; pick: number }
@@ -79,14 +63,11 @@ function readInk(): string {
 interface Pulse { level: number; start: number }
 const PULSE_MS = 1100;
 
-function draw(
-    ctx: CanvasRenderingContext2D, w: number, h: number, climb: number, levels: Level[], ink: string,
-    milestones: boolean, pulses: Pulse[], now: number,
-) {
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, climb: number, levels: Level[], ink: string, pulses: Pulse[], now: number) {
     ctx.clearRect(0, 0, w, h);
     const rgba = (a: number) => `rgba(${ink},${a.toFixed(3)})`;
 
-    const spacing = Math.max(64, h * (milestones ? 0.2 : 0.15));
+    const spacing = Math.max(64, h * 0.2);
     const columnW = Math.min(w, MAX_WIDTH);
     const left = (w - columnW) / 2;
     climb = clamp(climb, 0, LEVELS - 1);
@@ -104,8 +85,8 @@ function draw(
     const chosen = (level: number) => at(level, levels[level].nodes[levels[level].pick]);
 
     // The path climbed so far, plus the edge currently growing.
-    ctx.lineWidth = milestones ? 1.5 : 1.25;
-    ctx.strokeStyle = rgba(milestones ? 0.3 : 0.22);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = rgba(0.3);
     ctx.beginPath();
     const first = chosen(0);
     ctx.moveTo(first.x, first.y);
@@ -121,6 +102,7 @@ function draw(
     ctx.stroke();
 
     // Nodes: candidates fade in as they come down toward the head; ones not picked fade away.
+    // Every node reached is drawn larger, with a ring around it.
     for (let level = 0; level < LEVELS; level++) {
         const rel = level - (head + frac); // levels above the head (negative: already passed)
         if (rel > 5) break;
@@ -128,16 +110,17 @@ function draw(
             const p = at(level, n);
             if (p.y < -20 || p.y > h + 20) return;
             const picked = j === levels[level].pick;
+            const reached = picked && rel <= 0;
             let alpha: number;
-            if (rel <= 0) alpha = picked ? 0.5 : 0.22 * clamp(1 + rel / 1.5, 0, 1);
+            if (reached) alpha = 0.7;
+            else if (rel <= 0) alpha = 0.22 * clamp(1 + rel / 1.5, 0, 1);
             else alpha = (picked && rel < 1 ? 0.22 + 0.28 * (1 - rel) : 0.22) * clamp(1 - (rel - 1) / 4, 0, 1);
             if (alpha <= 0.005) return;
-            ctx.fillStyle = rgba(milestones && picked && rel <= 0 ? 0.7 : alpha);
+            ctx.fillStyle = rgba(alpha);
             ctx.beginPath();
-            ctx.arc(p.x, p.y, picked && rel <= 0 ? (milestones ? 4.5 : 3.2) : 2.6, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, reached ? 4.5 : 2.6, 0, Math.PI * 2);
             ctx.fill();
-            // Milestones: every reached scene node keeps a ring.
-            if (milestones && picked && rel <= 0) {
+            if (reached) {
                 ctx.strokeStyle = rgba(0.22);
                 ctx.lineWidth = 1;
                 ctx.beginPath();
@@ -147,15 +130,7 @@ function draw(
         });
     }
 
-    // A soft ring marks the head of the climb.
-    const tip = chosen(Math.min(head, LEVELS - 1));
-    ctx.strokeStyle = rgba(0.16);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, 8, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Landing pulses: a ring that expands and fades from a node that was just reached.
+    // Landing: a ring that expands and fades from the node just reached.
     for (const pulse of pulses) {
         const t = (now - pulse.start) / PULSE_MS;
         if (t < 0 || t >= 1) continue;
@@ -169,19 +144,9 @@ function draw(
     }
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 export default function Stage() {
-    const variant = useScrollVariant();
     const rootRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const variantRef = useRef<ScrollVariant>(variant);
-    const refreshRef = useRef<() => void>(() => {});
-
-    useEffect(() => {
-        variantRef.current = variant;
-        refreshRef.current();
-    }, [variant]);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -195,32 +160,15 @@ export default function Stage() {
         let w = 0;
         let h = 0;
         let frame = 0;
-        let progress = 0;
         // Eased values (current) chase where the scroll says they should be (target).
-        const target = { progress: 0, climb: 0, story: 0 };
-        const current = { progress: 0, climb: 0, story: 0 };
+        const target = { progress: 0, climb: 0 };
+        const current = { progress: 0, climb: 0 };
         let pulses: Pulse[] = [];
 
         const render = (now = performance.now()) => {
-            const milestones = variantRef.current === 'milestones';
             root.style.setProperty('--p', current.progress.toFixed(4));
-
-            // Light: blend this scene's lighting into the next one's during the hand-off.
-            const i = Math.floor(current.story);
-            const f = smooth(current.story - i);
-            const a = LIGHTS[((i % LIGHTS.length) + LIGHTS.length) % LIGHTS.length];
-            const b = LIGHTS[(i + 1) % LIGHTS.length];
-            root.style.setProperty('--lx', `${a.x + (b.x - a.x) * f}%`);
-            root.style.setProperty('--ly', `${a.y + (b.y - a.y) * f}%`);
-            root.style.setProperty('--lk', (a.k + (b.k - a.k) * f).toFixed(3));
-            root.style.setProperty('--ldim', (a.dim + (b.dim - a.dim) * f).toFixed(3));
-
-            // Milestones: a brief brightening of the whole stage when a scene is completed.
-            pulses = pulses.filter((pl) => now - pl.start < PULSE_MS);
-            const flash = pulses.reduce((m, pl) => Math.max(m, 1 - (now - pl.start) / 500), 0);
-            root.style.setProperty('--flash', (milestones ? 0.07 * Math.max(0, flash) : 0).toFixed(3));
-
-            draw(ctx, w, h, current.climb, levels, ink, milestones, reduced ? [] : pulses, now);
+            pulses = pulses.filter((p) => now - p.start < PULSE_MS);
+            draw(ctx, w, h, current.climb, levels, ink, reduced ? [] : pulses, now);
         };
 
         // Ease toward the scroll position so wheel steps glide instead of jumping.
@@ -228,35 +176,18 @@ export default function Stage() {
             frame = 0;
             const before = current.climb;
             let moving = false;
-            for (const key of ['progress', 'climb', 'story'] as const) {
+            for (const key of ['progress', 'climb'] as const) {
                 current[key] += (target[key] - current[key]) * 0.14;
                 if (Math.abs(target[key] - current[key]) < 0.0004) current[key] = target[key];
                 else moving = true;
             }
-            // A scene was completed (the climb reached the next whole level, going forward).
-            if (variantRef.current === 'milestones' && Math.floor(current.climb + 1e-6) > Math.floor(before + 1e-6)) {
+            // Reached the next scene going forward: that node lands.
+            if (Math.floor(current.climb + 1e-6) > Math.floor(before + 1e-6)) {
                 pulses.push({ level: Math.floor(current.climb + 1e-6), start: now });
             }
             render(now);
             if (moving || pulses.length) frame = requestAnimationFrame(tick);
         };
-        const kick = () => {
-            if (reduced) {
-                Object.assign(current, target);
-                render();
-            } else if (!frame) {
-                frame = requestAnimationFrame(tick);
-            }
-        };
-
-        const update = () => {
-            const story = readStory();
-            target.progress = progress;
-            target.climb = variantRef.current === 'milestones' ? story.index + story.hold : progress * CLIMB;
-            target.story = story.index + story.transition;
-            kick();
-        };
-        refreshRef.current = update;
 
         const resize = () => {
             const dpr = window.devicePixelRatio || 1;
@@ -278,16 +209,21 @@ export default function Stage() {
         });
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-        const unsubscribe = subscribeScroll((state) => {
-            progress = state.progress;
-            update();
+        const unsubscribe = subscribeScroll(({ progress }) => {
+            target.progress = progress;
+            target.climb = readScenePosition();
+            if (reduced) {
+                Object.assign(current, target);
+                render();
+            } else if (!frame) {
+                frame = requestAnimationFrame(tick);
+            }
         });
         Object.assign(current, target);
         resize();
 
         return () => {
             unsubscribe();
-            refreshRef.current = () => {};
             resizeObserver.disconnect();
             themeObserver.disconnect();
             if (frame) cancelAnimationFrame(frame);
@@ -310,17 +246,6 @@ export default function Stage() {
                     }}
                 />
             ))}
-            {/* "light" experiment: the scene's own lighting, plus how much the backdrop dims. */}
-            <div
-                className={`absolute inset-0 transition-opacity duration-700 ${variant === 'light' ? 'opacity-100' : 'opacity-0'}`}
-                style={{
-                    background: 'radial-gradient(70% 60% at var(--lx, 50%) var(--ly, 20%), rgb(var(--stage-light) / var(--lk, 0.8)), rgb(var(--stage-light) / 0) 100%)',
-                }}
-            >
-                <div className="absolute inset-0 bg-stage-2" style={{ opacity: 'var(--ldim, 0)' }} />
-            </div>
-            {/* "milestones" experiment: the stage brightens for a moment when a scene is completed. */}
-            <div className="absolute inset-0 bg-stage-ink" style={{ opacity: 'var(--flash, 0)' }} />
             {/* Faded around the reading line, where the scenes' text sits, so the graph never competes with it. */}
             <canvas
                 ref={canvasRef}

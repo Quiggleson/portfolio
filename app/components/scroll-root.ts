@@ -66,35 +66,31 @@ export function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export interface StoryState {
-    /** Number of scenes on the page. */
-    count: number;
-    /** The scene whose stretch of the page you're in. */
-    index: number;
-    /** 0 to 1 through that scene's pinned stretch (where its text holds still). */
-    hold: number;
-    /** 0 to 1 through the hand-off to the next scene, after the pinned stretch ends. */
-    transition: number;
+/**
+ * Where a scene's text is centered, relative to the top of the scroll container. Scenes pad their
+ * bottom by (1 - 2 * READING_LINE) of the screen, so a screen-tall scene centers its text on the
+ * reading line once its top reaches the top of the container.
+ */
+export function sceneTextCenter(rect: DOMRect, rootTop: number, view: number): number {
+    return rect.top - rootTop + (rect.height - (1 - 2 * READING_LINE) * view) / 2;
 }
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
-/** Where the reader is in the sequence of [data-scene] sections inside #scroll-root. */
-export function readStory(): StoryState {
+/**
+ * Where the reader is among the [data-scene] sections inside #scroll-root, as one number:
+ * 2 means the third scene sits exactly on the reading line, 2.5 means halfway from it to the next.
+ */
+export function readScenePosition(): number {
     const root = document.getElementById('scroll-root');
     const scenes = root ? [...root.querySelectorAll<HTMLElement>('[data-scene]')] : [];
-    const state: StoryState = { count: scenes.length, index: 0, hold: 0, transition: 0 };
-    if (!root || scenes.length === 0) return state;
-    const viewport = root.clientHeight;
+    if (!root || scenes.length === 0) return 0;
     const rootTop = root.getBoundingClientRect().top;
-    for (let i = 0; i < scenes.length; i++) {
-        const r = scenes[i].getBoundingClientRect();
-        const scrolledIn = rootTop - r.top;
-        if (scrolledIn < 0) break;
-        const pinned = Math.max(1, r.height - viewport);
-        state.index = i;
-        state.hold = clamp01(scrolledIn / pinned);
-        state.transition = i < scenes.length - 1 ? clamp01((scrolledIn - pinned) / viewport) : 0;
+    const view = root.clientHeight;
+    const line = READING_LINE * view;
+    // Where each scene's text center is, relative to the top of the scroll container.
+    const anchors = scenes.map((el) => sceneTextCenter(el.getBoundingClientRect(), rootTop, view));
+    if (anchors[0] >= line) return 0;
+    for (let i = 0; i < anchors.length - 1; i++) {
+        if (anchors[i + 1] > line) return i + (line - anchors[i]) / (anchors[i + 1] - anchors[i]);
     }
-    return state;
+    return anchors.length - 1;
 }
